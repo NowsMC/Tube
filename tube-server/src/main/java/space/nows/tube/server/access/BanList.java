@@ -38,10 +38,14 @@ public final class BanList {
     }
 
     public synchronized void reload() {
+        List<Ban> reloadedPlayers = new ArrayList<>();
+        List<Ban> reloadedIps = new ArrayList<>();
+        read(playersFile, "uuid", "name", reloadedPlayers);
+        read(ipsFile, "ip", "ip", reloadedIps);
         players.clear();
+        players.addAll(reloadedPlayers);
         ips.clear();
-        read(playersFile, "uuid", "name", players);
-        read(ipsFile, "ip", "ip", ips);
+        ips.addAll(reloadedIps);
     }
 
     synchronized Optional<Ban> player(UUID uuid) {
