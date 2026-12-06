@@ -24,11 +24,13 @@ public final class Whitelist {
     }
 
     public synchronized void reload() {
-        entries.clear();
+        Map<UUID, String> reloadedEntries = new LinkedHashMap<>();
         for (JsonElement element : JsonFiles.readArray(file)) {
             JsonObject entry = element.getAsJsonObject();
-            entries.put(UUID.fromString(entry.get("uuid").getAsString()), entry.get("name").getAsString());
+            reloadedEntries.put(UUID.fromString(entry.get("uuid").getAsString()), entry.get("name").getAsString());
         }
+        entries.clear();
+        entries.putAll(reloadedEntries);
     }
 
     public synchronized boolean enabled() {

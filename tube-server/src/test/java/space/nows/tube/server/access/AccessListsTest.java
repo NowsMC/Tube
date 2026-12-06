@@ -2,6 +2,7 @@ package space.nows.tube.server.access;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
@@ -56,6 +57,16 @@ class AccessListsTest {
     }
 
     @Test
+    void whitelistReloadKeepsExistingEntriesWhenFileIsMalformed() throws IOException {
+        Whitelist whitelist = new Whitelist(directory, true);
+        whitelist.add(ALICE, "Alice");
+        Files.writeString(directory.resolve("whitelist.json"), "{");
+
+        assertThrows(IllegalStateException.class, whitelist::reload);
+        assertTrue(whitelist.contains(ALICE));
+    }
+
+    @Test
     void bansUseTheVanillaFileFormat() throws IOException {
         BanList bans = new BanList(directory);
         bans.banPlayer(ALICE, "Alice", "griefing", "Console");
@@ -72,6 +83,18 @@ class AccessListsTest {
         assertTrue(reloaded.ip("203.0.113.9").isPresent());
         assertTrue(reloaded.pardonPlayer(ALICE));
         assertTrue(new BanList(directory).player(ALICE).isEmpty());
+    }
+
+    @Test
+    void banReloadKeepsExistingEntriesWhenAFileIsMalformed() throws IOException {
+        BanList bans = new BanList(directory);
+        bans.banPlayer(ALICE, "Alice", "griefing", "Console");
+        bans.banIp("203.0.113.9", "spam", "Console");
+        Files.writeString(directory.resolve("banned-ips.json"), "{");
+
+        assertThrows(IllegalStateException.class, bans::reload);
+        assertTrue(bans.player(ALICE).isPresent());
+        assertTrue(bans.ip("203.0.113.9").isPresent());
     }
 
     @Test
