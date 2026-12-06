@@ -13,13 +13,25 @@ public record BlockBox(int minX, int minY, int minZ, int maxX, int maxY, int max
     }
 
     public long volume() {
-        return (long) (maxX - minX + 1) * (maxY - minY + 1) * (maxZ - minZ + 1);
+        return Math.multiplyExact(
+                Math.multiplyExact(size(minX, maxX), size(minY, maxY)),
+                size(minZ, maxZ));
     }
 
     public void checkEditable() {
-        if (volume() > EDIT_LIMIT) {
-            throw new CommandFailure("Too many blocks in the specified area (maximum " + EDIT_LIMIT + ", specified " + volume() + ")");
+        long volume;
+        try {
+            volume = volume();
+        } catch (ArithmeticException exception) {
+            throw new CommandFailure("Too many blocks in the specified area (maximum " + EDIT_LIMIT + ")");
         }
+        if (volume > EDIT_LIMIT) {
+            throw new CommandFailure("Too many blocks in the specified area (maximum " + EDIT_LIMIT + ", specified " + volume + ")");
+        }
+    }
+
+    private static long size(int min, int max) {
+        return (long) max - min + 1;
     }
 
     public boolean onEdge(int x, int y, int z) {

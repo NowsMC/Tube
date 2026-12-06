@@ -47,18 +47,21 @@ final class FillCommand extends ServerCommand {
     private static int fill(World world, BlockBox box, Block block, String mode, String filter) {
         Block air = Block.AIR;
         int changed = 0;
-        for (int x = box.minX(); x <= box.maxX(); x++) {
-            for (int y = box.minY(); y <= box.maxY(); y++) {
-                for (int z = box.minZ(); z <= box.maxZ(); z++) {
-                    Block current = world.block(x, y, z);
+        for (long x = box.minX(); x <= box.maxX(); x++) {
+            for (long y = box.minY(); y <= box.maxY(); y++) {
+                for (long z = box.minZ(); z <= box.maxZ(); z++) {
+                    int blockX = (int) x;
+                    int blockY = (int) y;
+                    int blockZ = (int) z;
+                    Block current = world.block(blockX, blockY, blockZ);
                     Block next = switch (mode) {
                         case "keep" -> current.isAir() ? block : null;
-                        case "outline" -> box.onEdge(x, y, z) ? block : null;
-                        case "hollow" -> box.onEdge(x, y, z) ? block : air;
+                        case "outline" -> box.onEdge(blockX, blockY, blockZ) ? block : null;
+                        case "hollow" -> box.onEdge(blockX, blockY, blockZ) ? block : air;
                         default -> filter == null || current.key().equals(filter) ? block : null;
                     };
                     if (next != null && !next.equals(current)) {
-                        world.setBlock(x, y, z, next);
+                        world.setBlock(blockX, blockY, blockZ, next);
                         changed++;
                     }
                 }
