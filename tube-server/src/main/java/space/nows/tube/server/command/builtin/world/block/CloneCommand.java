@@ -47,10 +47,10 @@ final class CloneCommand extends ServerCommand {
     private static Block[] copy(World world, BlockBox box) {
         Block[] blocks = new Block[(int) box.volume()];
         int index = 0;
-        for (int x = box.minX(); x <= box.maxX(); x++) {
-            for (int y = box.minY(); y <= box.maxY(); y++) {
-                for (int z = box.minZ(); z <= box.maxZ(); z++) {
-                    blocks[index++] = world.block(x, y, z);
+        for (long x = box.minX(); x <= box.maxX(); x++) {
+            for (long y = box.minY(); y <= box.maxY(); y++) {
+                for (long z = box.minZ(); z <= box.maxZ(); z++) {
+                    blocks[index++] = world.block((int) x, (int) y, (int) z);
                 }
             }
         }
@@ -60,14 +60,14 @@ final class CloneCommand extends ServerCommand {
     private static int paste(World world, BlockBox box, Positions.BlockPosition to, Block[] blocks, boolean masked) {
         int changed = 0;
         int index = 0;
-        for (int x = box.minX(); x <= box.maxX(); x++) {
-            for (int y = box.minY(); y <= box.maxY(); y++) {
-                for (int z = box.minZ(); z <= box.maxZ(); z++) {
+        for (long x = box.minX(); x <= box.maxX(); x++) {
+            for (long y = box.minY(); y <= box.maxY(); y++) {
+                for (long z = box.minZ(); z <= box.maxZ(); z++) {
                     Block block = blocks[index++];
                     if (masked && block.isAir()) {
                         continue;
                     }
-                    world.setBlock(to.x() + x - box.minX(), to.y() + y - box.minY(), to.z() + z - box.minZ(), block);
+                    world.setBlock((int) (to.x() + x - box.minX()), (int) (to.y() + y - box.minY()), (int) (to.z() + z - box.minZ()), block);
                     changed++;
                 }
             }

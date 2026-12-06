@@ -49,6 +49,9 @@ class VanillaCommandsTest {
             if (method.getName().equals("players")) {
                 return List.copyOf(players.online());
             }
+            if (method.getName().equals("worlds")) {
+                return worlds;
+            }
             if (method.getName().equals("broadcast")) {
                 broadcasts.add(args[0] instanceof Component component ? PlainTextComponentSerializer.plainText().serialize(component) : String.valueOf(args[0]));
             }
@@ -126,6 +129,28 @@ class VanillaCommandsTest {
         setup.commands().dispatch(setup.player(), "summon zombie");
 
         assertTrue(setup.player().world().entities().stream().anyMatch(entity -> entity.type().equals("minecraft:zombie")));
+    }
+
+    @Test
+    void fillRejectsAnOverflowedArea(Env env) {
+        Setup setup = setup(env, true);
+
+        List<String> messages = capture(setup.player(), setup.commands(),
+                "fill -3000000000 0 0 3000000000 0 0 stone");
+
+        assertEquals(1, messages.size());
+        assertTrue(messages.getFirst().startsWith("Too many blocks in the specified area"), messages::toString);
+    }
+
+    @Test
+    void cloneRejectsAnOverflowedSourceArea(Env env) {
+        Setup setup = setup(env, true);
+
+        List<String> messages = capture(setup.player(), setup.commands(),
+                "clone -3000000000 0 0 3000000000 0 0 0 0 0");
+
+        assertEquals(1, messages.size());
+        assertTrue(messages.getFirst().startsWith("Too many blocks in the specified area"), messages::toString);
     }
 
     @Test
