@@ -120,20 +120,19 @@ public final class RconServer implements AutoCloseable {
 
             if (type == TYPE_LOGIN) {
                 InetAddress address = ((InetSocketAddress) context.channel().remoteAddress()).getAddress();
-                if (guard.locked(address)) {
+                LoginGuard.LoginResult result = guard.login(address, MessageDigest.isEqual(password, raw));
+                if (result == LoginGuard.LoginResult.LOCKED) {
                     respond(context, -1, TYPE_COMMAND, "");
                     context.close();
                     return;
                 }
-                if (MessageDigest.isEqual(password, raw)) {
+                if (result == LoginGuard.LoginResult.SUCCESS) {
                     authenticated = true;
-                    guard.succeeded(address);
                     loginTimeout.cancel(false);
                     LOGGER.info("RCON client {} logged in", context.channel().remoteAddress());
                     respond(context, id, TYPE_COMMAND, "");
                 } else {
                     LOGGER.warn("RCON client {} failed to log in", context.channel().remoteAddress());
-                    guard.failed(address);
                     respond(context, -1, TYPE_COMMAND, "");
                     context.close();
                 }

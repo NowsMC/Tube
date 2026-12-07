@@ -6,9 +6,16 @@ import java.net.UnknownHostException;
 import java.util.Arrays;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.LongSupplier;
 
 final class LoginGuard {
+
+    enum LoginResult {
+        SUCCESS,
+        FAILURE,
+        LOCKED
+    }
 
     private static final int MAX_FAILURES = 3;
     private static final long WINDOW_MILLIS = 60_000;
@@ -38,18 +45,27 @@ final class LoginGuard {
         return entry.count() >= MAX_FAILURES;
     }
 
-    void failed(InetAddress client) {
+    LoginResult login(InetAddress client, boolean successful) {
         InetAddress address = owner(client);
         long now = clock.getAsLong();
         if (failures.size() >= MAX_TRACKED) {
             failures.values().removeIf(entry -> expired(entry, now));
         }
-        failures.compute(address, (key, entry) -> entry == null || expired(entry, now)
-                ? new Failures(1, now) : new Failures(entry.count() + 1, now));
-    }
-
-    void succeeded(InetAddress client) {
-        failures.remove(owner(client));
+        AtomicReference<LoginResult> result = new AtomicReference<>();
+        failures.compute(address, (key, entry) -> {
+            Failures current = entry == null || expired(entry, now) ? null : entry;
+            if (current != null && current.count() >= MAX_FAILURES) {
+                result.set(LoginResult.LOCKED);
+                return current;
+            }
+            if (successful) {
+                result.set(LoginResult.SUCCESS);
+                return null;
+            }
+            result.set(LoginResult.FAILURE);
+            return new Failures(current == null ? 1 : current.count() + 1, now);
+        });
+        return result.get();
     }
 
     int tracked() {
