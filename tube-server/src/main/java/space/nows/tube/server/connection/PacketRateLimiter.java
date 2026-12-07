@@ -1,10 +1,12 @@
 package space.nows.tube.server.connection;
 
 import net.kyori.adventure.text.Component;
+import net.minestom.server.entity.Player;
 import net.minestom.server.event.GlobalEventHandler;
 import net.minestom.server.event.player.PlayerDisconnectEvent;
 import net.minestom.server.event.player.PlayerPacketEvent;
 
+import java.util.ArrayDeque;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -28,31 +30,41 @@ public final class PacketRateLimiter {
             return;
         }
         handler.addListener(PlayerPacketEvent.class, event -> {
-            if (!allow(event.getPlayer().getUuid())) {
-                event.setCancelled(true);
-                event.getPlayer().kick(Component.text("Kicked for exceeding packet rate limit"));
+            Player player = event.getPlayer();
+            synchronized (player) {
+                if (!player.isOnline()) {
+                    return;
+                }
+                if (!allow(player.getUuid())) {
+                    event.setCancelled(true);
+                    player.kick(Component.text("Kicked for exceeding packet rate limit"));
+                }
             }
         });
-        handler.addListener(PlayerDisconnectEvent.class, event -> windows.remove(event.getPlayer().getUuid()));
+        handler.addListener(PlayerDisconnectEvent.class, event -> {
+            synchronized (event.getPlayer()) {
+                windows.remove(event.getPlayer().getUuid());
+            }
+        });
     }
 
     public boolean allow(UUID player) {
         long now = clock.getAsLong();
-        Window window = windows.computeIfAbsent(player, ignored -> new Window(now));
-        if (now - window.start >= WINDOW_NANOS) {
-            window.start = now;
-            window.count = 0;
+        Window window = windows.computeIfAbsent(player, ignored -> new Window());
+        synchronized (window) {
+            while (!window.timestamps.isEmpty() && now - window.timestamps.peekFirst() >= WINDOW_NANOS) {
+                window.timestamps.removeFirst();
+            }
+            if (window.timestamps.size() >= packetsPerSecond) {
+                return false;
+            }
+            window.timestamps.addLast(now);
+            return true;
         }
-        return ++window.count <= packetsPerSecond;
     }
 
     private static final class Window {
 
-        private long start;
-        private int count;
-
-        private Window(long start) {
-            this.start = start;
-        }
+        private final ArrayDeque<Long> timestamps = new ArrayDeque<>();
     }
 }
