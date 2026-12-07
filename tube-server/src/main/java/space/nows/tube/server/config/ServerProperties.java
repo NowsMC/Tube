@@ -193,6 +193,12 @@ public final class ServerProperties {
         if (missing.isEmpty()) {
             return;
         }
+        if (!created) {
+            String existing = Files.readString(file, StandardCharsets.UTF_8);
+            if (!existing.isEmpty() && !existing.endsWith("\n") && !existing.endsWith("\r")) {
+                missing.insert(0, lineBreak);
+            }
+        }
         String content = created ? "#Tube server properties" + lineBreak + missing : missing.toString();
         Files.writeString(file, content, StandardCharsets.UTF_8, StandardOpenOption.CREATE, StandardOpenOption.APPEND);
     }
