@@ -41,14 +41,40 @@ public final class PlayerDataStore {
 
     public Optional<CompoundBinaryTag> read(UUID uuid) {
         Path file = file(uuid);
+        Path backup = backupFile(uuid);
         if (!Files.isRegularFile(file)) {
-            return Optional.empty();
+            if (!Files.isRegularFile(backup)) {
+                return Optional.empty();
+            }
+            try {
+                return Optional.of(readBackup(file, backup));
+            } catch (IOException e) {
+                throw new UncheckedIOException(e);
+            }
         }
         try {
             return Optional.of(BinaryTagIO.reader().read(file, BinaryTagIO.Compression.GZIP));
-        } catch (IOException e) {
-            throw new UncheckedIOException(e);
+        } catch (IOException primaryFailure) {
+            if (!Files.isRegularFile(backup)) {
+                throw new UncheckedIOException(primaryFailure);
+            }
+            try {
+                return Optional.of(readBackup(file, backup));
+            } catch (IOException backupFailure) {
+                primaryFailure.addSuppressed(backupFailure);
+                throw new UncheckedIOException(primaryFailure);
+            }
         }
+    }
+
+    private CompoundBinaryTag readBackup(Path file, Path backup) throws IOException {
+        CompoundBinaryTag data = BinaryTagIO.reader().read(backup, BinaryTagIO.Compression.GZIP);
+        Files.copy(backup, file, StandardCopyOption.REPLACE_EXISTING);
+        return data;
+    }
+
+    private Path backupFile(UUID uuid) {
+        return directory.resolve(uuid + ".dat_old");
     }
 
     public Optional<Spawn> spawn(UUID uuid) {
@@ -177,7 +203,7 @@ public final class PlayerDataStore {
             Path partial = directory.resolve(uuid + ".dat.tmp");
             BinaryTagIO.writer().write(data, partial, BinaryTagIO.Compression.GZIP);
             if (Files.exists(target)) {
-                Files.copy(target, directory.resolve(uuid + ".dat_old"), StandardCopyOption.REPLACE_EXISTING);
+                Files.copy(target, backupFile(uuid), StandardCopyOption.REPLACE_EXISTING);
             }
             Files.move(partial, target, StandardCopyOption.REPLACE_EXISTING);
         } catch (IOException e) {

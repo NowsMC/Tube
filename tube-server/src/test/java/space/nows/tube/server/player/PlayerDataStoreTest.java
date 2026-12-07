@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import net.kyori.adventure.nbt.BinaryTagIO;
 import net.kyori.adventure.nbt.BinaryTagTypes;
+import net.kyori.adventure.nbt.CompoundBinaryTag;
 import net.kyori.adventure.text.Component;
 import net.minestom.server.component.DataComponents;
 import net.minestom.server.coordinate.Pos;
@@ -121,6 +122,22 @@ class PlayerDataStoreTest {
 
         store.save(player, "main");
         assertTrue(Files.exists(directory.resolve("playerdata").resolve(ALICE + ".dat_old")));
+    }
+
+    @Test
+    void recoversAndRestoresBackupWhenPlayerDataIsCorrupt() throws IOException {
+        Path playerDirectory = directory.resolve("playerdata");
+        Files.createDirectories(playerDirectory);
+        Path file = playerDirectory.resolve(ALICE + ".dat");
+        Path backup = playerDirectory.resolve(ALICE + ".dat_old");
+        CompoundBinaryTag backupData = CompoundBinaryTag.builder().putInt("XpLevel", 7).build();
+        BinaryTagIO.writer().write(backupData, backup, BinaryTagIO.Compression.GZIP);
+        Files.write(file, new byte[]{0, 1, 2});
+
+        PlayerDataStore store = new PlayerDataStore(playerDirectory);
+
+        assertEquals(7, store.read(ALICE).orElseThrow().getInt("XpLevel"));
+        assertEquals(7, BinaryTagIO.reader().read(file, BinaryTagIO.Compression.GZIP).getInt("XpLevel"));
     }
 
     @Test
