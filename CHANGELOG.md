@@ -6,7 +6,7 @@
 
 - Players land critical hits by hitting at full charge while falling, as in vanilla: not on the ground, a ladder or in water, not sprinting, not blind and not riding. A critical deals 1.5 times the weapon's damage, with Sharpness added after the multiplier instead of being multiplied, and shows the critical sound and particles. Before, any hit while moving down counted, and Sharpness was multiplied too.
 - Swords sweep: a full-charge hit from the ground, not sprinting, walking slower than a sprint and not a critical, also hurts other mobs standing next to the target for 1 damage plus Sweeping Edge's share of the hit, with the sweep sound and particle. Tamed pets of the attacker, creative and spectator players and marker armor stands are skipped.
-- Cancelled damage no longer applies Fire Aspect or kill credit. Armor durability uses damage before mitigation, and Fire Protection does not reduce firework damage. ([#4](https://github.com/NowsMC/Tube/pull/4), [#14](https://github.com/NowsMC/Tube/pull/14))
+- Cancelled damage no longer applies Fire Aspect or kill credit. Armor durability uses damage before mitigation, and Fire Protection does not reduce firework damage. ([#4](https://github.com/NowsMC/Tube/pull/4), [#14](https://github.com/NowsMC/Tube/pull/14)) @Soporrii02
 
 ### Mobs
 
@@ -14,21 +14,25 @@
 
 ### Access and permissions
 
-- Ban and whitelist reloads keep their current entries if the files cannot be read. Operator levels and player-limit bypass settings from `ops.json` are honored, and IP bans normalize addresses before matching. ([#1](https://github.com/NowsMC/Tube/pull/1), [#10](https://github.com/NowsMC/Tube/pull/10), [#11](https://github.com/NowsMC/Tube/pull/11))
-- The user cache prefers the newest profile when names are reused and removes expired entries. Profiles are cached before access checks, so denied players can be resolved for whitelist and ban commands. `/pardon` resolves profiles and reports ambiguous names. ([#12](https://github.com/NowsMC/Tube/pull/12), [#13](https://github.com/NowsMC/Tube/pull/13), [#14](https://github.com/NowsMC/Tube/pull/14))
+- Ban and whitelist reloads keep their current entries if the files cannot be read. Operator levels and player-limit bypass settings from `ops.json` are honored, and IP bans normalize addresses before matching. ([#1](https://github.com/NowsMC/Tube/pull/1), [#10](https://github.com/NowsMC/Tube/pull/10), [#11](https://github.com/NowsMC/Tube/pull/11)) @Soporrii02
+- The user cache prefers the newest profile when names are reused and removes expired entries. Profiles are cached before access checks, so denied players can be resolved for whitelist and ban commands. `/pardon` resolves profiles and reports ambiguous names. ([#12](https://github.com/NowsMC/Tube/pull/12), [#13](https://github.com/NowsMC/Tube/pull/13), [#14](https://github.com/NowsMC/Tube/pull/14)) @Soporrii02
 
 ### Commands
 
-- `/fill` and `/clone` calculate edit volumes without integer overflow. Coordinates are validated against world bounds, experience commands avoid overflow, and `/give` supports bounded amounts across multiple stacks. ([#2](https://github.com/NowsMC/Tube/pull/2), [#15](https://github.com/NowsMC/Tube/pull/15))
+- `/fill` and `/clone` calculate edit volumes without integer overflow. Coordinates are validated against world bounds, experience commands avoid overflow, and `/give` supports bounded amounts across multiple stacks. ([#2](https://github.com/NowsMC/Tube/pull/2), [#15](https://github.com/NowsMC/Tube/pull/15)) @Soporrii02
 
 ### Networking
 
-- RCON login rate limiting is atomic, Query continues accepting handshakes when its challenge cache is full, and player slots are reserved during login. Packet rate limiting uses a rolling window and ignores offline players. ([#6](https://github.com/NowsMC/Tube/pull/6), [#7](https://github.com/NowsMC/Tube/pull/7), [#8](https://github.com/NowsMC/Tube/pull/8), [#14](https://github.com/NowsMC/Tube/pull/14))
+- RCON login rate limiting is atomic, Query continues accepting handshakes when its challenge cache is full, and player slots are reserved during login. Packet rate limiting uses a rolling window and ignores offline players. ([#6](https://github.com/NowsMC/Tube/pull/6), [#7](https://github.com/NowsMC/Tube/pull/7), [#8](https://github.com/NowsMC/Tube/pull/8), [#14](https://github.com/NowsMC/Tube/pull/14)) @Soporrii02
 
 ### Reliability
 
-- Default server properties are appended safely when a file has no trailing newline, and player data can be recovered from backup files. Cached libraries without checksums are rejected. ([#3](https://github.com/NowsMC/Tube/pull/3), [#5](https://github.com/NowsMC/Tube/pull/5), [#9](https://github.com/NowsMC/Tube/pull/9))
-- Plugin names and version constraints are validated, command logs omit arguments, and requests for Mojang server jars time out after 30 seconds. ([#14](https://github.com/NowsMC/Tube/pull/14))
+- Default server properties are appended safely when a file has no trailing newline, and player data can be recovered from backup files. Cached libraries without checksums are rejected. ([#3](https://github.com/NowsMC/Tube/pull/3), [#5](https://github.com/NowsMC/Tube/pull/5), [#9](https://github.com/NowsMC/Tube/pull/9)) @Soporrii02
+- Plugin names and version constraints are validated, command logs omit arguments, and requests for Mojang server jars time out after 30 seconds. ([#14](https://github.com/NowsMC/Tube/pull/14)) @Soporrii02
+
+### Contributors
+
+@TamKungZ and @Soporrii02 for their contributions.
 
 ## 0.2611.5 - 2026-11-20
 
