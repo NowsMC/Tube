@@ -63,16 +63,16 @@ public final class LoginHandler {
         });
     }
 
-    private void configure(AsyncPlayerConfigurationEvent event) {
+    void configure(AsyncPlayerConfigurationEvent event) {
         Player player = event.getPlayer();
         event.setHardcore(settings.gameplay().hardcore());
         String ip = player.getPlayerConnection().getRemoteAddress() instanceof InetSocketAddress inet ? AccessControl.host(inet) : null;
+        userCache.remember(player.getUuid(), player.getUsername());
         var denied = access.deny(player.getUuid(), ip);
         if (denied.isPresent()) {
             player.kick(denied.get());
             return;
         }
-        userCache.remember(player.getUuid(), player.getUsername());
         Set<UUID> onlinePlayers = MinecraftServer.getConnectionManager().getOnlinePlayers().stream()
                 .map(Player::getUuid)
                 .collect(Collectors.toSet());
