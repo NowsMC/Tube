@@ -56,10 +56,6 @@ final class LibraryResolver {
                 }
             }
         }
-        if (Files.isRegularFile(jar) && !Files.exists(checksum)) {
-            System.err.println("[tube] Could not verify " + library.coordinates() + ", using existing file");
-            return jar;
-        }
         throw new IOException("Could not download " + library.coordinates(), failure);
     }
 
