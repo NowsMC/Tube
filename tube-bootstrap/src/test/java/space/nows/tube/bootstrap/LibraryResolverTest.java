@@ -55,6 +55,19 @@ class LibraryResolverTest {
         assertTrue(Files.notExists(directory.resolve("libraries").resolve(LIBRARY.path())));
     }
 
+    @Test
+    void rejectsCachedJarWithoutChecksumWhenRepositoryIsUnavailable() throws Exception {
+        Path libraries = directory.resolve("libraries");
+        Path jar = libraries.resolve(LIBRARY.path());
+        Files.createDirectories(jar.getParent());
+        Files.write(jar, CONTENT);
+        Path repository = Files.createDirectories(directory.resolve("repo"));
+        LibraryResolver resolver = new LibraryResolver(libraries, List.of(repository.toUri().toString()));
+
+        assertThrows(IOException.class, () -> resolver.resolve(List.of(LIBRARY)));
+        assertArrayEquals(CONTENT, Files.readAllBytes(jar));
+    }
+
     private Path publish(String name, byte[] content, String checksum) throws IOException {
         Path root = Files.createDirectories(directory.resolve(name));
         Path jar = root.resolve(LIBRARY.path());
