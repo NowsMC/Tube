@@ -14,6 +14,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import space.nows.tube.server.access.PermissionService;
 
+import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.UUID;
 
@@ -39,6 +41,20 @@ class CommandAccessTest {
 
         assertEquals(4, player.getPermissionLevel());
         declared.assertSingle();
+    }
+
+    @Test
+    void operatorUsesConfiguredPermissionLevel(Env env) throws IOException {
+        Files.writeString(directory.resolve("ops.json"), """
+                [{"uuid":"00000000-0000-0000-0000-0000000000b2","name":"Bob","level":1}]
+                """);
+        PermissionService permissions = new PermissionService(directory);
+        new CommandAccess(permissions).install(MinecraftServer.getGlobalEventHandler());
+
+        TestConnection connection = env.createConnection(new GameProfile(BOB, "Bob"));
+        Player player = connection.connect(env.createFlatInstance(), new Pos(0, 42, 0));
+
+        assertEquals(1, player.getPermissionLevel());
     }
 
     @Test

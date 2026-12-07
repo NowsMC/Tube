@@ -1,12 +1,18 @@
 package space.nows.tube.server.access;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import space.nows.tube.api.permission.PermissionDefault;
 
+import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Map;
 import java.util.UUID;
@@ -15,6 +21,7 @@ class PermissionServiceTest {
 
     private static final UUID ALICE = UUID.fromString("00000000-0000-0000-0000-000000000001");
     private static final UUID BOB = UUID.fromString("00000000-0000-0000-0000-000000000002");
+    private static final UUID CAROL = UUID.fromString("00000000-0000-0000-0000-000000000003");
 
     @TempDir
     Path directory;
@@ -58,6 +65,47 @@ class PermissionServiceTest {
         assertTrue(second.has(BOB, "shop.buy"));
         second.setOp(ALICE, "Alice", false);
         assertFalse(new PermissionService(directory).isOp(ALICE));
+    }
+
+    @Test
+    void preservesConfiguredOperatorMetadataWhenSaving() throws IOException {
+        Path opsFile = directory.resolve("ops.json");
+        Files.writeString(opsFile, """
+                [{"uuid":"00000000-0000-0000-0000-000000000001","name":"Alice","level":1,"bypassesPlayerLimit":true}]
+                """);
+
+        PermissionService service = new PermissionService(directory);
+        service.setOp(BOB, "Bob", true);
+
+        JsonArray savedOps = JsonParser.parseString(Files.readString(opsFile)).getAsJsonArray();
+        JsonObject alice = savedOps.get(0).getAsJsonObject();
+        assertEquals(1, alice.get("level").getAsInt());
+        assertTrue(alice.get("bypassesPlayerLimit").getAsBoolean());
+    }
+
+    @Test
+    void operatorLevelRestrictsOperatorAndAdminPermissions() throws IOException {
+        Files.writeString(directory.resolve("ops.json"), """
+                [
+                  {"uuid":"00000000-0000-0000-0000-000000000001","name":"Alice","level":2},
+                  {"uuid":"00000000-0000-0000-0000-000000000002","name":"Bob","level":3},
+                  {"uuid":"00000000-0000-0000-0000-000000000003","name":"Carol","level":4}
+                ]
+                """);
+        PermissionService service = new PermissionService(directory);
+
+        assertFalse(service.has(ALICE, "tube.op"));
+        assertFalse(service.has(ALICE, "tube.kick"));
+        assertFalse(service.has(ALICE, "tube.ban"));
+        assertFalse(service.has(ALICE, "tube.whitelist"));
+        assertFalse(service.has(ALICE, "tube.admin"));
+        assertTrue(service.has(BOB, "tube.op"));
+        assertTrue(service.has(BOB, "tube.kick"));
+        assertTrue(service.has(BOB, "tube.ban"));
+        assertTrue(service.has(BOB, "tube.whitelist"));
+        assertFalse(service.has(BOB, "tube.admin"));
+        assertTrue(service.has(CAROL, "tube.op"));
+        assertTrue(service.has(CAROL, "tube.admin"));
     }
 
     @Test
