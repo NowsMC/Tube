@@ -10,6 +10,9 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.io.IOException;
+import java.net.Inet6Address;
+import java.net.InetSocketAddress;
+import java.net.UnknownHostException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.ZonedDateTime;
@@ -124,6 +127,59 @@ class AccessListsTest {
         assertEquals("You are not white-listed on this server!", text(access, BOB, "198.51.100.3"));
         whitelist.add(BOB, "Bob");
         assertTrue(access.deny(BOB, "198.51.100.3").isEmpty());
+    }
+
+    @Test
+    void ipv6BansMatchEquivalentAddressRepresentations() {
+        BanList bans = new BanList(directory);
+        AccessControl access = new AccessControl(new Whitelist(directory, false), bans);
+        String expandedLoopback = "0:0:0:0:0:0:0:1";
+
+        bans.banIp("::1", "spam", "Console");
+
+        assertEquals("Your IP address is banned from this server.\nReason: spam",
+                text(access, BOB, expandedLoopback));
+        assertTrue(bans.pardonIp(expandedLoopback));
+        assertTrue(bans.ips().isEmpty());
+    }
+
+    @Test
+    void ipv6BansIgnoreScopeIdentifiersWhenMatching() {
+        BanList bans = new BanList(directory);
+        AccessControl access = new AccessControl(new Whitelist(directory, false), bans);
+        bans.banIp("fe80::1%eth0", "spam", "Console");
+
+        assertEquals("Your IP address is banned from this server.\nReason: spam",
+                text(access, BOB, "fe80:0:0:0:0:0:0:1%7"));
+    }
+
+    @Test
+    void hostStripsScopeIdFromScopedIpv6SocketAddress() throws UnknownHostException {
+        byte[] addressBytes = new byte[16];
+        addressBytes[0] = (byte) 0xfe;
+        addressBytes[1] = (byte) 0x80;
+        addressBytes[15] = 1;
+        Inet6Address address = Inet6Address.getByAddress(null, addressBytes, 7);
+
+        assertEquals("fe80:0:0:0:0:0:0:1", AccessControl.host(new InetSocketAddress(address, 25565)));
+    }
+
+    @Test
+    void rejectsMalformedIpBanTargets() {
+        BanList bans = new BanList(directory);
+
+        assertThrows(IllegalArgumentException.class, () -> bans.banIp("abc", "spam", "Console"));
+        assertThrows(IllegalArgumentException.class, () -> bans.banIp(":::", "spam", "Console"));
+    }
+
+    @Test
+    void loadedCompressedIpv6BanMatchesExpandedAddress() throws IOException {
+        Files.writeString(directory.resolve("banned-ips.json"), "[{\"ip\":\"::1\",\"reason\":\"spam\"}]");
+        BanList bans = new BanList(directory);
+        AccessControl access = new AccessControl(new Whitelist(directory, false), bans);
+
+        assertEquals("Your IP address is banned from this server.\nReason: spam",
+                text(access, BOB, "0:0:0:0:0:0:0:1"));
     }
 
     private static String text(AccessControl access, UUID uuid, String ip) {
