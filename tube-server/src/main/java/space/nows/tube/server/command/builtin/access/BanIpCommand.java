@@ -9,16 +9,14 @@ import space.nows.tube.api.command.argument.Typing;
 import space.nows.tube.api.entity.player.Player;
 import space.nows.tube.server.access.AccessControl;
 import space.nows.tube.server.access.BanList;
+import space.nows.tube.server.access.IpAddress;
 import space.nows.tube.server.command.builtin.Permissions;
 import space.nows.tube.server.command.support.ServerCommand;
 import space.nows.tube.server.command.support.Targets;
 
 import java.util.List;
-import java.util.regex.Pattern;
 
 final class BanIpCommand extends ServerCommand {
-
-    private static final Pattern IP_ADDRESS = Pattern.compile("[0-9a-fA-F:.]+");
 
     private final Server server;
     private final BanList bans;
@@ -43,8 +41,8 @@ final class BanIpCommand extends ServerCommand {
     }
 
     private String resolve(String text) {
-        if (IP_ADDRESS.matcher(text).matches()) {
-            return text;
+        if (IpAddress.looksLikeLiteral(text)) {
+            return IpAddress.normalize(text);
         }
         return targets.online(text)
                 .flatMap(Player::address)

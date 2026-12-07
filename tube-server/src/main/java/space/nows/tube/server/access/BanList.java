@@ -53,7 +53,13 @@ public final class BanList {
     }
 
     synchronized Optional<Ban> ip(String address) {
-        return ips.stream().filter(ban -> ban.key().equals(address) && ban.active()).findFirst();
+        Optional<String> normalized = IpAddress.tryNormalize(address);
+        if (normalized.isEmpty()) {
+            return Optional.empty();
+        }
+        return ips.stream()
+                .filter(ban -> IpAddress.tryNormalize(ban.key()).equals(normalized) && ban.active())
+                .findFirst();
     }
 
     public synchronized void banPlayer(UUID uuid, String name, String reason, String source) {
@@ -71,13 +77,17 @@ public final class BanList {
     }
 
     public synchronized void banIp(String address, String reason, String source) {
-        ips.removeIf(ban -> ban.key().equals(address));
-        ips.add(new Ban(address, address, JsonFiles.now(), source, "forever", reason));
+        String normalized = IpAddress.normalize(address);
+        ips.removeIf(ban -> IpAddress.tryNormalize(ban.key()).filter(normalized::equals).isPresent());
+        ips.add(new Ban(normalized, normalized, JsonFiles.now(), source, "forever", reason));
         write(ipsFile, "ip", "ip", ips);
     }
 
     public synchronized boolean pardonIp(String address) {
-        boolean removed = ips.removeIf(ban -> ban.key().equals(address));
+        Optional<String> normalized = IpAddress.tryNormalize(address);
+        boolean removed = ips.removeIf(ban -> normalized
+                .map(key -> IpAddress.tryNormalize(ban.key()).filter(key::equals).isPresent())
+                .orElseGet(() -> ban.key().equals(address)));
         if (removed) {
             write(ipsFile, "ip", "ip", ips);
         }

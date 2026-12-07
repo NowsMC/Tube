@@ -34,6 +34,6 @@ public final class AccessControl {
     }
 
     public static String host(InetSocketAddress address) {
-        return address.getAddress() == null ? address.getHostString() : address.getAddress().getHostAddress();
+        return address.getAddress() == null ? address.getHostString() : IpAddress.normalize(address.getAddress());
     }
 }
