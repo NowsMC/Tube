@@ -16,6 +16,8 @@ import java.util.List;
 
 final class GiveCommand extends ServerCommand {
 
+    private static final int MAX_AMOUNT = 64;
+
     private final Targets targets;
 
     GiveCommand(Targets targets) {
@@ -29,8 +31,8 @@ final class GiveCommand extends ServerCommand {
         String item = input.word();
         int amount = input.integerOr(1);
         input.end();
-        if (amount < 1) {
-            throw new CommandFailure("Amount must be at least 1");
+        if (amount < 1 || amount > MAX_AMOUNT) {
+            throw new CommandFailure("Amount must be between 1 and " + MAX_AMOUNT);
         }
         for (Player player : players) {
             ItemStack stack = ItemStack.of(item, amount);

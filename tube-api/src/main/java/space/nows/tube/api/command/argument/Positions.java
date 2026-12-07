@@ -8,6 +8,8 @@ import java.util.List;
 
 public final class Positions {
 
+    private static final double MAX_COORDINATE = 30_000_000;
+
     private Positions() {
     }
 
@@ -43,10 +45,13 @@ public final class Positions {
 
     private static double coordinate(String text, double current) {
         try {
-            if (text.startsWith("~")) {
-                return current + (text.length() == 1 ? 0 : Double.parseDouble(text.substring(1)));
+            double coordinate = text.startsWith("~")
+                    ? current + (text.length() == 1 ? 0 : Double.parseDouble(text.substring(1)))
+                    : Double.parseDouble(text);
+            if (!Double.isFinite(coordinate) || Math.abs(coordinate) > MAX_COORDINATE) {
+                throw new CommandFailure("Coordinate out of range " + text);
             }
-            return Double.parseDouble(text);
+            return coordinate;
         } catch (NumberFormatException e) {
             throw new CommandFailure("Invalid coordinate " + text);
         }

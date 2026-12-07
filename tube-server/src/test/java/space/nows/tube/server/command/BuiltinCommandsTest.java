@@ -190,6 +190,33 @@ class BuiltinCommandsTest {
     }
 
     @Test
+    void experienceQuerySaturatesForVeryHighLevels(Env env) {
+        Setup setup = setup(env, true);
+        setup.player().setLevel(22_000);
+
+        assertEquals(List.of(setup.player().name() + " has " + Integer.MAX_VALUE + " experience points"),
+                run(setup, "xp query @s points"));
+    }
+
+    @Test
+    void addingLevelsDoesNotOverflowToZero(Env env) {
+        Setup setup = setup(env, true);
+        setup.player().setLevel(Integer.MAX_VALUE);
+
+        run(setup, "xp add @s 1 levels");
+
+        assertEquals(Integer.MAX_VALUE, setup.player().level());
+    }
+
+    @Test
+    void giveRejectsAmountsAboveVanillaLimit(Env env) {
+        Setup setup = setup(env, true);
+
+        assertEquals(List.of("Amount must be between 1 and 64"), run(setup, "give @s stone 65"));
+        assertTrue(setup.player().inventory().item(0).isAir());
+    }
+
+    @Test
     void effectGiveAppliesTheEffect(Env env) {
         Setup setup = setup(env, true);
 

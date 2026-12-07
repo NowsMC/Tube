@@ -58,10 +58,12 @@ final class ExperienceCommand extends ServerCommand {
 
     private static void change(Player player, boolean add, int amount, boolean levels) {
         if (levels) {
-            player.setLevel(Math.max(0, add ? player.level() + amount : amount));
+            long level = add ? (long) player.level() + amount : amount;
+            player.setLevel((int) Math.clamp(level, 0L, Integer.MAX_VALUE));
             return;
         }
-        ExperiencePoints.setTotal(player, add ? ExperiencePoints.total(player) + amount : amount);
+        long points = add ? (long) ExperiencePoints.total(player) + amount : amount;
+        ExperiencePoints.setTotal(player, (int) Math.clamp(points, 0L, Integer.MAX_VALUE));
     }
 
     @Override
