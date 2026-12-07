@@ -11,12 +11,13 @@ import space.nows.tube.server.command.builtin.Permissions;
 import space.nows.tube.server.command.support.RegistryNames;
 import space.nows.tube.server.command.support.ServerCommand;
 import space.nows.tube.server.command.support.Targets;
+import space.nows.tube.server.inventory.ItemMapper;
 
 import java.util.List;
 
 final class GiveCommand extends ServerCommand {
 
-    private static final int MAX_AMOUNT = 64;
+    private static final int MAX_STACK_COUNT = 100;
 
     private final Targets targets;
 
@@ -31,13 +32,15 @@ final class GiveCommand extends ServerCommand {
         String item = input.word();
         int amount = input.integerOr(1);
         input.end();
-        if (amount < 1 || amount > MAX_AMOUNT) {
-            throw new CommandFailure("Amount must be between 1 and " + MAX_AMOUNT);
+        ItemStack stack = ItemStack.of(item);
+        int maxAmount = ItemMapper.toMinestom(stack).maxStackSize() * MAX_STACK_COUNT;
+        if (amount < 1 || amount > maxAmount) {
+            throw new CommandFailure("Amount must be between 1 and " + maxAmount);
         }
         for (Player player : players) {
-            ItemStack stack = ItemStack.of(item, amount);
-            boolean fitted = player.inventory().add(stack);
-            sender.sendMessage((fitted ? "Gave " : "Gave what fit of ") + amount + " " + stack.type() + " to " + player.name());
+            ItemStack itemStack = stack.withAmount(amount);
+            boolean fitted = player.inventory().add(itemStack);
+            sender.sendMessage((fitted ? "Gave " : "Gave what fit of ") + amount + " " + itemStack.type() + " to " + player.name());
         }
     }
 
