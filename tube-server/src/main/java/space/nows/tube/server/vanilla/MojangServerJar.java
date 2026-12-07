@@ -35,6 +35,7 @@ public final class MojangServerJar {
 
     private static final Logger LOGGER = LoggerFactory.getLogger("tube");
     private static final String MANIFEST = "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json";
+    private static final Duration REQUEST_TIMEOUT = Duration.ofSeconds(30);
     private static final Map<String, String> FOLDERS = folders();
     private static final Object LOCK = new Object();
 
@@ -84,7 +85,7 @@ public final class MojangServerJar {
         Files.createDirectories(cache);
         Path jar = Files.createTempFile(cache, "mojang-" + version, ".jar");
         try {
-            HttpResponse<Path> response = http.send(HttpRequest.newBuilder(URI.create(server.get("url").getAsString())).build(),
+            HttpResponse<Path> response = http.send(request(server.get("url").getAsString()),
                     HttpResponse.BodyHandlers.ofFile(jar));
             if (response.statusCode() != 200) {
                 throw new IOException("Mojang answered " + response.statusCode());
@@ -148,11 +149,15 @@ public final class MojangServerJar {
     }
 
     private static JsonObject json(HttpClient http, String url) throws IOException, InterruptedException {
-        HttpResponse<String> response = http.send(HttpRequest.newBuilder(URI.create(url)).build(), HttpResponse.BodyHandlers.ofString());
+        HttpResponse<String> response = http.send(request(url), HttpResponse.BodyHandlers.ofString());
         if (response.statusCode() != 200) {
             throw new IOException(url + " answered " + response.statusCode());
         }
         return JsonParser.parseString(response.body()).getAsJsonObject();
+    }
+
+    static HttpRequest request(String url) {
+        return HttpRequest.newBuilder(URI.create(url)).timeout(REQUEST_TIMEOUT).build();
     }
 
     private static String sha1(Path file) throws IOException {
