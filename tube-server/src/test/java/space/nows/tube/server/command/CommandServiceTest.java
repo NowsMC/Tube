@@ -133,4 +133,9 @@ class CommandServiceTest {
         assertEquals("echo <text>", byAlias.usage());
         assertTrue(commands.find("missing").isEmpty());
     }
+
+    @Test
+    void commandLogsOnlyExposeTheCommandLabel() {
+        assertEquals("login", CommandService.commandLabel("login secret"));
+    }
 }
