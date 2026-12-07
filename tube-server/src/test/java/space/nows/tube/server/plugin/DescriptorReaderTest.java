@@ -97,4 +97,10 @@ class DescriptorReaderTest {
         assertThrows(IllegalArgumentException.class, () -> yaml("name: shop\nversion: 1\n"));
         assertThrows(IllegalArgumentException.class, () -> yaml("name: 'bad name'\nversion: 1\nmain: demo.Shop\n"));
     }
+
+    @Test
+    void refusesPathSegmentsAsPluginNames() {
+        assertThrows(IllegalArgumentException.class, () -> yaml("name: .\nversion: 1\nmain: demo.Shop\n"));
+        assertThrows(IllegalArgumentException.class, () -> yaml("name: ..\nversion: 1\nmain: demo.Shop\n"));
+    }
 }

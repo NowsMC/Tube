@@ -66,9 +66,10 @@ final class Combat {
                 }
             }
             if (!BYPASSES_ARMOR.contains(type)) {
-                damage.setAmount(afterArmor(entity, damage.getAmount()));
+                float damageBeforeArmor = damage.getAmount();
+                damage.setAmount(afterArmor(entity, damageBeforeArmor));
                 if (entity instanceof Player) {
-                    int wear = Math.max(1, (int) (damage.getAmount() / 4));
+                    int wear = Math.max(1, (int) (damageBeforeArmor / 4));
                     for (EquipmentSlot slot : new EquipmentSlot[]{EquipmentSlot.HELMET, EquipmentSlot.CHESTPLATE, EquipmentSlot.LEGGINGS, EquipmentSlot.BOOTS}) {
                         if (!entity.getEquipment(slot).isAir()) {
                             Durability.damage(entity, slot, wear);
@@ -173,7 +174,7 @@ final class Combat {
         return (float) (amount * (1 - reduction / 25));
     }
 
-    private static float afterProtection(LivingEntity entity, String type, float amount) {
+    static float afterProtection(LivingEntity entity, String type, float amount) {
         int points = 0;
         for (EquipmentSlot slot : new EquipmentSlot[]{EquipmentSlot.HELMET, EquipmentSlot.CHESTPLATE, EquipmentSlot.LEGGINGS, EquipmentSlot.BOOTS}) {
             ItemStack armor = entity.getEquipment(slot);
@@ -183,7 +184,7 @@ final class Combat {
             if (!type.equals("minecraft:out_of_world") && !type.equals("minecraft:starve")) {
                 points += Enchantments.level(armor, "minecraft:protection");
             }
-            if (type.contains("fire") || type.equals("minecraft:lava") || type.equals("minecraft:hot_floor")) {
+            if ((type.contains("fire") && !type.equals("minecraft:fireworks")) || type.equals("minecraft:lava") || type.equals("minecraft:hot_floor")) {
                 points += 2 * Enchantments.level(armor, "minecraft:fire_protection");
             }
             if (type.contains("explosion")) {

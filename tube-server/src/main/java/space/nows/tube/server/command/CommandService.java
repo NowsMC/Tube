@@ -199,8 +199,12 @@ public final class CommandService implements CommandRegistry {
 
     private static void issued(net.minestom.server.command.CommandSender sender, String input) {
         if (sender instanceof net.minestom.server.entity.Player player) {
-            LOGGER.info("{} issued server command: /{}", player.getUsername(), input);
+            LOGGER.info("{} issued server command: /{}", player.getUsername(), commandLabel(input));
         }
+    }
+
+    static String commandLabel(String input) {
+        return CommandLine.parse(input).label();
     }
 
     private static boolean allowed(Command command, CommandSender sender) {

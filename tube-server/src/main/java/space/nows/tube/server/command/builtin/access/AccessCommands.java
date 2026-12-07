@@ -23,7 +23,7 @@ public final class AccessCommands {
                 new OperatorCommand(false, permissions, profiles, targets),
                 new KickCommand(targets),
                 new BanCommand(bans, profiles, targets),
-                new PardonCommand(bans),
+                new PardonCommand(bans, profiles),
                 new BanIpCommand(server, bans, targets),
                 new PardonIpCommand(bans),
                 new BanListCommand(bans),

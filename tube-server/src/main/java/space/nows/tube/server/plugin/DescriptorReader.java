@@ -32,7 +32,7 @@ final class DescriptorReader {
 
     static PluginDescriptor read(Map<?, ?> map) {
         String name = required(map, "name");
-        if (!VALID_NAME.matcher(name).matches()) {
+        if (!VALID_NAME.matcher(name).matches() || name.equals(".") || name.equals("..")) {
             throw new IllegalArgumentException("invalid plugin name " + name);
         }
         if (map.containsKey("libraries")) {
