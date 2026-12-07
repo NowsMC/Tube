@@ -15,4 +15,11 @@ class ReleaseNumberTest {
         assertFalse(ReleaseNumber.atLeast("0.2611.2", "0.2612"));
         assertFalse(ReleaseNumber.atLeast("0.2611.2", "0.2611.3"));
     }
+
+    @Test
+    void rejectsMalformedVersions() {
+        assertFalse(ReleaseNumber.atLeast("0.2611.5", "invalid"));
+        assertFalse(ReleaseNumber.atLeast("0.2611.5", "0.invalid"));
+        assertFalse(ReleaseNumber.atLeast("invalid", "0.2611"));
+    }
 }
