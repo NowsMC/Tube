@@ -30,24 +30,41 @@ public final class UserCache {
             UUID uuid = UUID.fromString(entry.get("uuid").getAsString());
             entries.put(uuid, new Entry(uuid, entry.get("name").getAsString(), expires));
         }
+        if (removeExpiredEntries()) {
+            save();
+        }
     }
 
     public synchronized void remember(UUID uuid, String name) {
+        removeExpiredEntries();
+        entries.remove(uuid);
         entries.put(uuid, new Entry(uuid, name, ZonedDateTime.now().plusDays(EXPIRY_DAYS)));
         save();
     }
 
     synchronized Optional<UUID> find(String name) {
+        if (removeExpiredEntries()) {
+            save();
+        }
         ZonedDateTime now = ZonedDateTime.now();
-        return entries.values().stream()
-                .filter(entry -> entry.expires().isAfter(now) && entry.name().toLowerCase(Locale.ROOT).equals(name.toLowerCase(Locale.ROOT)))
-                .map(Entry::uuid)
-                .findFirst();
+        UUID match = null;
+        String normalizedName = name.toLowerCase(Locale.ROOT);
+        for (Entry entry : entries.values()) {
+            if (entry.expires().isAfter(now) && entry.name().toLowerCase(Locale.ROOT).equals(normalizedName)) {
+                match = entry.uuid();
+            }
+        }
+        return Optional.ofNullable(match);
     }
 
     synchronized Optional<String> name(UUID uuid) {
         Entry entry = entries.get(uuid);
         return entry == null ? Optional.empty() : Optional.of(entry.name());
+    }
+
+    private boolean removeExpiredEntries() {
+        ZonedDateTime now = ZonedDateTime.now();
+        return entries.values().removeIf(entry -> !entry.expires().isAfter(now));
     }
 
     private void save() {
