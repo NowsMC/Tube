@@ -52,6 +52,20 @@ class ServerPropertiesTest {
     }
 
     @Test
+    void appendsMissingKeysOnNewLinesWhenFileHasNoTrailingNewline() throws IOException {
+        Path file = directory.resolve("server.properties");
+        Files.writeString(file, "server-port=30000");
+
+        ServerSettings settings = ServerProperties.load(file);
+
+        assertEquals(30000, settings.connection().port());
+        java.util.List<String> lines = Files.readAllLines(file);
+        assertEquals("server-port=30000", lines.get(0));
+        assertEquals("server-ip=", lines.get(1));
+        assertTrue(lines.contains("enable-query=false"));
+    }
+
+    @Test
     void acceptsAPaperServerPropertiesFile() throws IOException {
         Path file = directory.resolve("server.properties");
         Files.writeString(file, String.join("\n",
