@@ -190,6 +190,54 @@ class BuiltinCommandsTest {
     }
 
     @Test
+    void experienceQuerySaturatesForVeryHighLevels(Env env) {
+        Setup setup = setup(env, true);
+        setup.player().setLevel(22_000);
+
+        assertEquals(List.of(setup.player().name() + " has " + Integer.MAX_VALUE + " experience points"),
+                run(setup, "xp query @s points"));
+    }
+
+    @Test
+    void addingLevelsDoesNotOverflowToZero(Env env) {
+        Setup setup = setup(env, true);
+        setup.player().setLevel(Integer.MAX_VALUE);
+
+        run(setup, "xp add @s 1 levels");
+
+        assertEquals(Integer.MAX_VALUE, setup.player().level());
+    }
+
+    @Test
+    void giveSplitsAmountsAcrossStacks(Env env) {
+        Setup setup = setup(env, true);
+
+        assertEquals(List.of("Gave 65 minecraft:stone to " + setup.player().name()), run(setup, "give @s stone 65"));
+        assertEquals(64, setup.player().inventory().item(0).amount());
+        assertEquals(1, setup.player().inventory().item(1).amount());
+    }
+
+    @Test
+    void giveRejectsAmountsAboveOneHundredStacks(Env env) {
+        Setup setup = setup(env, true);
+
+        assertEquals(List.of("Amount must be between 1 and 6400"), run(setup, "give @s stone 6401"));
+        assertTrue(setup.player().inventory().item(0).isAir());
+    }
+
+    @Test
+    void giveUsesTheItemsStackSizeForItsLimit(Env env) {
+        Setup setup = setup(env, true);
+
+        assertEquals(List.of("Gave 17 minecraft:ender_pearl to " + setup.player().name()),
+                run(setup, "give @s ender_pearl 17"));
+        assertEquals(16, setup.player().inventory().item(0).amount());
+        assertEquals(1, setup.player().inventory().item(1).amount());
+        assertEquals(List.of("Amount must be between 1 and 1600"),
+                run(setup, "give @s ender_pearl 1601"));
+    }
+
+    @Test
     void effectGiveAppliesTheEffect(Env env) {
         Setup setup = setup(env, true);
 

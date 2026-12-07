@@ -132,25 +132,25 @@ class VanillaCommandsTest {
     }
 
     @Test
-    void fillRejectsAnOverflowedArea(Env env) {
+    void fillRejectsCoordinatesOutsideWorldBounds(Env env) {
         Setup setup = setup(env, true);
 
         List<String> messages = capture(setup.player(), setup.commands(),
                 "fill -3000000000 0 0 3000000000 0 0 stone");
 
         assertEquals(1, messages.size());
-        assertTrue(messages.getFirst().startsWith("Too many blocks in the specified area"), messages::toString);
+        assertTrue(messages.getFirst().startsWith("Coordinate out of range"), messages::toString);
     }
 
     @Test
-    void cloneRejectsAnOverflowedSourceArea(Env env) {
+    void cloneRejectsSourceCoordinatesOutsideWorldBounds(Env env) {
         Setup setup = setup(env, true);
 
         List<String> messages = capture(setup.player(), setup.commands(),
                 "clone -3000000000 0 0 3000000000 0 0 0 0 0");
 
         assertEquals(1, messages.size());
-        assertTrue(messages.getFirst().startsWith("Too many blocks in the specified area"), messages::toString);
+        assertTrue(messages.getFirst().startsWith("Coordinate out of range"), messages::toString);
     }
 
     @Test
