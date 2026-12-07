@@ -91,6 +91,8 @@ final class Combat {
         double knockback = 0.4;
         Damage source;
         Swing swing = null;
+        int fireAspect = 0;
+        KillCredit.Snapshot previousCredit = null;
         if (attacker instanceof Player player) {
             ItemStack weapon = player.getItemInMainHand();
             double charge = charge(player, weapon);
@@ -101,17 +103,18 @@ final class Combat {
                 knockback += 0.5;
             }
             knockback += Enchantments.level(weapon, "minecraft:knockback") * 0.5;
-            int fireAspect = Enchantments.level(weapon, "minecraft:fire_aspect");
-            if (fireAspect > 0) {
-                target.setFireTicks(fireAspect * 80);
-            }
+            fireAspect = Enchantments.level(weapon, "minecraft:fire_aspect");
             source = Damage.fromPlayer(player, damage);
+            previousCredit = KillCredit.snapshot(target);
             KillCredit.hitBy(target, player);
         } else {
             damage = attacker instanceof Creature creature ? creature.kind().attackDamage(creature) : (float) attacker.getAttributeValue(Attribute.ATTACK_DAMAGE);
             source = Damage.fromEntity(attacker, damage);
         }
         if (target.damage(source)) {
+            if (attacker instanceof Player && fireAspect > 0) {
+                target.setFireTicks(fireAspect * 80);
+            }
             Invulnerability.start(target);
             Assault.record(attacker, target);
             double yaw = Math.toRadians(attacker.getPosition().yaw());
@@ -127,6 +130,8 @@ final class Combat {
             if (attacker instanceof Creature creature) {
                 creature.kind().landedHit(creature, target);
             }
+        } else if (previousCredit != null) {
+            KillCredit.restore(target, previousCredit);
         }
     }
 

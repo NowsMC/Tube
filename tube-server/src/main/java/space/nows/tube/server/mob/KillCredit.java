@@ -18,9 +18,29 @@ public final class KillCredit {
         target.setTag(LAST_PLAYER, player);
     }
 
+    public static Snapshot snapshot(LivingEntity target) {
+        return new Snapshot(target.getTag(LAST_PLAYER_HIT), target.getTag(LAST_PLAYER));
+    }
+
+    public static void restore(LivingEntity target, Snapshot snapshot) {
+        if (snapshot.hitAt() == null) {
+            target.removeTag(LAST_PLAYER_HIT);
+        } else {
+            target.setTag(LAST_PLAYER_HIT, snapshot.hitAt());
+        }
+        if (snapshot.player() == null) {
+            target.removeTag(LAST_PLAYER);
+        } else {
+            target.setTag(LAST_PLAYER, snapshot.player());
+        }
+    }
+
     public static Player killer(LivingEntity target) {
         Long hit = target.getTag(LAST_PLAYER_HIT);
         Player player = target.getTag(LAST_PLAYER);
         return hit != null && player != null && target.getAliveTicks() - hit < CREDIT_TICKS ? player : null;
+    }
+
+    public record Snapshot(Long hitAt, Player player) {
     }
 }
