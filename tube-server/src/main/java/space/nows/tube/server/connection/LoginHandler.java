@@ -21,12 +21,16 @@ import space.nows.tube.server.world.WorldService;
 import java.net.InetSocketAddress;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
+import java.util.stream.Collectors;
 
 public final class LoginHandler {
 
     private final ServerSettings settings;
+    private final LoginCapacity<Player> loginCapacity;
     private final Supplier<space.nows.tube.api.entity.player.GameMode> defaultGameMode;
     private final AccessControl access;
     private final UserCache userCache;
@@ -39,6 +43,7 @@ public final class LoginHandler {
     public LoginHandler(ServerSettings settings, Supplier<space.nows.tube.api.entity.player.GameMode> defaultGameMode, AccessControl access, UserCache userCache, PlayerService players, PlayerDataStore playerData,
                  WorldService worlds, Optional<ResourcePack> resourcePack, Consumer<Player> savePlayer) {
         this.settings = settings;
+        this.loginCapacity = new LoginCapacity<>(settings.connection().maxPlayers());
         this.defaultGameMode = defaultGameMode;
         this.access = access;
         this.userCache = userCache;
@@ -52,7 +57,10 @@ public final class LoginHandler {
     public void install(GlobalEventHandler handler) {
         handler.addListener(AsyncPlayerConfigurationEvent.class, this::configure);
         handler.addListener(PlayerSpawnEvent.class, this::firstSpawn);
-        handler.addListener(PlayerDisconnectEvent.class, event -> savePlayer.accept(event.getPlayer()));
+        handler.addListener(PlayerDisconnectEvent.class, event -> {
+            loginCapacity.release(event.getPlayer());
+            savePlayer.accept(event.getPlayer());
+        });
     }
 
     private void configure(AsyncPlayerConfigurationEvent event) {
@@ -65,7 +73,10 @@ public final class LoginHandler {
             return;
         }
         userCache.remember(player.getUuid(), player.getUsername());
-        if (MinecraftServer.getConnectionManager().getOnlinePlayers().size() >= settings.connection().maxPlayers()) {
+        Set<UUID> onlinePlayers = MinecraftServer.getConnectionManager().getOnlinePlayers().stream()
+                .map(Player::getUuid)
+                .collect(Collectors.toSet());
+        if (!loginCapacity.tryReserve(player, player.getUuid(), onlinePlayers)) {
             player.kick(Component.text("The server is full!"));
             return;
         }
