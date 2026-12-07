@@ -434,6 +434,29 @@ class NetworkTest {
     }
 
     @Test
+    void queryIssuesAChallengeWhenItsCacheIsFull() throws IOException {
+        var info = new QueryServer.Info("m", "SMP", "w", "v", "", 0, 1, 1, "", List.of());
+        try (QueryServer server = new QueryServer(network, new InetSocketAddress(LOCAL, 0), () -> info, 1);
+             DatagramSocket first = new DatagramSocket();
+             DatagramSocket second = new DatagramSocket()) {
+            first.setSoTimeout(5000);
+            second.setSoTimeout(5000);
+            int port = server.address().getPort();
+            byte[] firstHandshake = query(first, port, request(9, 1, null, false));
+            int firstToken = Integer.parseInt(new String(firstHandshake, 5, firstHandshake.length - 6, StandardCharsets.UTF_8));
+
+            byte[] handshake = query(second, port, request(9, 2, null, false));
+            int token = Integer.parseInt(new String(handshake, 5, handshake.length - 6, StandardCharsets.UTF_8));
+
+            assertEquals(0, query(second, port, request(0, 2, token, false))[0]);
+            first.setSoTimeout(250);
+            byte[] stale = request(0, 1, firstToken, false);
+            first.send(new DatagramPacket(stale, stale.length, LOCAL, port));
+            assertThrows(java.net.SocketTimeoutException.class, () -> first.receive(new DatagramPacket(new byte[64], 64)));
+        }
+    }
+
+    @Test
     void rconRefusesCommandsBeforeLogin() throws IOException {
         try (RconServer server = new RconServer(network, new InetSocketAddress(LOCAL, 0), "secret", command -> CompletableFuture.completedFuture("ran"));
              Socket socket = new Socket(LOCAL, server.address().getPort())) {
