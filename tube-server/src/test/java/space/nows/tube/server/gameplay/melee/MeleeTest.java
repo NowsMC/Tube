@@ -1,5 +1,6 @@
 package space.nows.tube.server.gameplay.melee;
 
+import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -15,6 +16,7 @@ import net.minestom.server.entity.Player;
 import net.minestom.server.entity.attribute.Attribute;
 import net.minestom.server.event.EventDispatcher;
 import net.minestom.server.event.entity.EntityAttackEvent;
+import net.minestom.server.event.entity.EntityDamageEvent;
 import net.minestom.server.event.player.PlayerMoveEvent;
 import net.minestom.server.instance.Instance;
 import net.minestom.server.item.ItemStack;
@@ -27,6 +29,7 @@ import org.junit.jupiter.api.Test;
 import space.nows.tube.server.gameplay.TestHooks;
 import space.nows.tube.server.mob.Creature;
 import space.nows.tube.server.mob.CreatureKinds;
+import space.nows.tube.server.mob.KillCredit;
 import space.nows.tube.server.mob.Mobs;
 
 import java.lang.reflect.Field;
@@ -84,6 +87,42 @@ class MeleeTest {
 
     private void hit(Entity target) {
         EventDispatcher.call(new EntityAttackEvent(player, target));
+    }
+
+    @Test
+    void cancelledDamageDoesNotApplyFireAspectOrReplaceKillCredit(Env env) {
+        ItemStack weapon = ItemStack.of(Material.DIAMOND_SWORD)
+                .with(DataComponents.ENCHANTMENTS, new EnchantmentList(Enchantment.FIRE_ASPECT, 1));
+        setup(env, weapon);
+        Creature target = spawn(EntityType.COW, new Pos(0, 40, 1));
+        Player previousAttacker = env.createPlayer(instance, new Pos(2, 40, 0));
+        target.setFireTicks(20);
+        KillCredit.hitBy(target, previousAttacker);
+        MinecraftServer.getGlobalEventHandler().addListener(EntityDamageEvent.class, event -> {
+            if (event.getEntity() == target) {
+                event.setCancelled(true);
+            }
+        });
+        float health = target.getHealth();
+
+        hit(target);
+
+        assertAll(
+                () -> assertEquals(health, target.getHealth(), 0.01),
+                () -> assertEquals(20, target.getFireTicks()),
+                () -> assertEquals(previousAttacker, KillCredit.killer(target)));
+    }
+
+    @Test
+    void fireAspectAppliesAfterSuccessfulDamage(Env env) {
+        ItemStack weapon = ItemStack.of(Material.DIAMOND_SWORD)
+                .with(DataComponents.ENCHANTMENTS, new EnchantmentList(Enchantment.FIRE_ASPECT, 1));
+        setup(env, weapon);
+        Creature target = spawn(EntityType.COW, new Pos(0, 40, 1));
+
+        hit(target);
+
+        assertEquals(80, target.getFireTicks());
     }
 
     @Test
