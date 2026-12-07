@@ -22,17 +22,22 @@ import java.util.function.Consumer;
 
 public final class PermissionService implements PermissionManager {
 
-    private static final int OP_LEVEL = 4;
+    private static final int DEFAULT_OP_LEVEL = 4;
+    private static final int OP_COMMAND_LEVEL = 3;
+    private static final int ADMIN_COMMAND_LEVEL = 4;
     private static final int MAX_PARENT_DEPTH = 8;
+
+    private record Operator(String name, int level, boolean bypassesPlayerLimit) {
+    }
 
     private record Definition(PermissionDefault fallback, Map<String, Boolean> children) {
     }
 
     private final Path opsFile;
     private final Path permissionsFile;
-    private final Map<UUID, String> ops = new LinkedHashMap<>();
+    private final Map<UUID, Operator> ops = new LinkedHashMap<>();
     private final Map<UUID, Set<String>> grants = new HashMap<>();
-    private volatile Set<UUID> opView = Set.of();
+    private volatile Map<UUID, Operator> opView = Map.of();
     private volatile Map<UUID, Set<String>> grantView = Map.of();
     private final Map<String, Definition> definitions = new ConcurrentHashMap<>();
     private final List<Consumer<UUID>> listeners = new CopyOnWriteArrayList<>();
@@ -46,7 +51,7 @@ public final class PermissionService implements PermissionManager {
     }
 
     private void publish() {
-        opView = Set.copyOf(ops.keySet());
+        opView = Map.copyOf(ops);
         Map<UUID, Set<String>> copy = new HashMap<>();
         grants.forEach((uuid, nodes) -> copy.put(uuid, Set.copyOf(nodes)));
         grantView = Map.copyOf(copy);
@@ -62,12 +67,29 @@ public final class PermissionService implements PermissionManager {
 
     @Override
     public boolean isOp(UUID uuid) {
-        return opView.contains(uuid);
+        return opView.containsKey(uuid);
+    }
+
+    public int operatorLevel(UUID uuid) {
+        Operator operator = opView.get(uuid);
+        return operator == null ? 0 : operator.level();
     }
 
     @Override
     public synchronized void setOp(UUID uuid, String name, boolean op) {
-        boolean changed = op ? !name.equals(ops.put(uuid, name)) : ops.remove(uuid) != null;
+        boolean changed;
+        if (op) {
+            Operator previous = ops.get(uuid);
+            Operator updated = previous == null
+                    ? new Operator(name, DEFAULT_OP_LEVEL, false)
+                    : new Operator(name, previous.level(), previous.bypassesPlayerLimit());
+            changed = !updated.equals(previous);
+            if (changed) {
+                ops.put(uuid, updated);
+            }
+        } else {
+            changed = ops.remove(uuid) != null;
+        }
         if (changed) {
             publish();
             saveOps();
@@ -77,10 +99,20 @@ public final class PermissionService implements PermissionManager {
 
     @Override
     public boolean has(UUID uuid, String node) {
-        if (opView.contains(uuid)) {
+        Set<String> granted = grantView.getOrDefault(uuid, Set.of());
+        if (matches(granted, node)) {
             return true;
         }
-        return holds(grantView.getOrDefault(uuid, Set.of()), node, 0);
+        Operator operator = opView.get(uuid);
+        if (operator != null) {
+            int requiredLevel = switch (node) {
+                case "tube.op", "tube.kick", "tube.ban", "tube.whitelist" -> OP_COMMAND_LEVEL;
+                case "tube.admin" -> ADMIN_COMMAND_LEVEL;
+                default -> 0;
+            };
+            return requiredLevel == 0 || operator.level() >= requiredLevel;
+        }
+        return holds(granted, node, 0);
     }
 
     @Override
@@ -149,7 +181,12 @@ public final class PermissionService implements PermissionManager {
     private void loadOps() {
         for (JsonElement element : JsonFiles.readArray(opsFile)) {
             JsonObject entry = element.getAsJsonObject();
-            ops.put(UUID.fromString(entry.get("uuid").getAsString()), entry.has("name") ? entry.get("name").getAsString() : "");
+            String name = entry.has("name") ? entry.get("name").getAsString() : "";
+            int level = entry.has("level") ? entry.get("level").getAsInt() : DEFAULT_OP_LEVEL;
+            boolean bypassesPlayerLimit = entry.has("bypassesPlayerLimit")
+                    && entry.get("bypassesPlayerLimit").getAsBoolean();
+            ops.put(UUID.fromString(entry.get("uuid").getAsString()),
+                    new Operator(name, level, bypassesPlayerLimit));
         }
     }
 
@@ -167,12 +204,12 @@ public final class PermissionService implements PermissionManager {
 
     private void saveOps() {
         JsonArray array = new JsonArray();
-        ops.forEach((uuid, name) -> {
+        ops.forEach((uuid, operator) -> {
             JsonObject entry = new JsonObject();
             entry.addProperty("uuid", uuid.toString());
-            entry.addProperty("name", name);
-            entry.addProperty("level", OP_LEVEL);
-            entry.addProperty("bypassesPlayerLimit", false);
+            entry.addProperty("name", operator.name());
+            entry.addProperty("level", operator.level());
+            entry.addProperty("bypassesPlayerLimit", operator.bypassesPlayerLimit());
             array.add(entry);
         });
         JsonFiles.write(opsFile, array);

@@ -10,8 +10,6 @@ import java.util.UUID;
 
 public final class CommandAccess {
 
-    private static final int OPERATOR_LEVEL = 4;
-
     private final PermissionService permissions;
 
     public CommandAccess(PermissionService permissions) {
@@ -36,6 +34,6 @@ public final class CommandAccess {
     }
 
     private void setLevel(Player player) {
-        player.setPermissionLevel(permissions.isOp(player.getUuid()) ? OPERATOR_LEVEL : 0);
+        player.setPermissionLevel(permissions.operatorLevel(player.getUuid()));
     }
 }
