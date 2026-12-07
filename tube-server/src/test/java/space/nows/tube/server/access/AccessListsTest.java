@@ -48,6 +48,27 @@ class AccessListsTest {
     }
 
     @Test
+    void userCachePrefersTheMostRecentlyRememberedDuplicateName() {
+        UserCache cache = new UserCache(directory);
+        cache.remember(ALICE, "Bob");
+        cache.remember(BOB, "Bob");
+
+        assertEquals(BOB, cache.find("bob").orElseThrow());
+    }
+
+    @Test
+    void userCacheRemovesExpiredEntriesFromDisk() throws IOException {
+        String expired = JsonFiles.TIMESTAMP.format(ZonedDateTime.now().minusDays(1));
+        Path file = directory.resolve("usercache.json");
+        Files.writeString(file,
+                "[{\"uuid\":\"" + ALICE + "\",\"name\":\"Alice\",\"expiresOn\":\"" + expired + "\"}]");
+
+        new UserCache(directory);
+
+        assertFalse(Files.readString(file).contains(ALICE.toString()));
+    }
+
+    @Test
     void whitelistPersistsEntries() {
         Whitelist whitelist = new Whitelist(directory, true);
         assertTrue(whitelist.add(ALICE, "Alice"));
