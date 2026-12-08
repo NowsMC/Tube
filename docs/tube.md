@@ -21,7 +21,7 @@ Tube is a Minecraft server built on Minestom with its own API and systems. Bukki
 - Mobs are in `tube-server` under `mob`: `Creature` is the entity, each mob type is one `CreatureKind` in `mob/kind`, and the brain (`mob/brain`), movement, senses and traits each have their own package. Plugins reach a mob's brain through `Mob.brain()`.
 - The console and the log format are in `tube-server` under `console`, configured by `tube.yml`.
 - Plugins add commands through `PluginContext.commands()`. Argument reading, positions, target selectors and registry names for completion are in the API (`CommandInput`, `Positions`, `Server.targets()`, `Server.registries()`), so a plugin command parses like a built-in one.
-- Plugins shade the libraries they need into their own jar. Tube does not download libraries for plugins.
+- Plugins shade the libraries they need into their own jar. Tube downloads only the libraries it uses itself.
 
 ## Versions
 
