@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Dependencies
+
+- The `space.nows:tube` Maven artifact now publishes Tube's dependencies so plugin projects inherit them instead of declaring them again.
+
 ## 0.2612.0 - 2026-12-07
 
 ### Combat
