@@ -5,6 +5,7 @@
 ### Mobs
 
 - Villagers follow a daily routine: they seek matching workstations during work hours, gather at bells in the afternoon and return to beds at night. Unemployed villagers adopt the profession of a nearby workstation.
+- Villagers and wandering traders open trade menus with two-input offers, uses, demand pricing, reputation, merchant experience and level progression. Villagers restock at workstations up to twice per day. Tube exposes a native merchant API and trade event; the Bukkit layer translates `MerchantRecipe` and trade events at the boundary.
 
 ### Dependencies
 
