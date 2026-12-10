@@ -16,9 +16,6 @@ public final class SkeletonVolley implements Volley {
 
     private static final double ARROW_SPEED = 1.6;
     private static final double LIFT_PER_REACH = 0.2;
-    private static final double BASE_DAMAGE = 2.0;
-    private static final double DIFFICULTY_DAMAGE = 0.11;
-    private static final double DAMAGE_SPREAD = 0.57425;
     private static final int BASE_INACCURACY = 14;
     private static final int INACCURACY_PER_DIFFICULTY = 4;
 
@@ -33,9 +30,9 @@ public final class SkeletonVolley implements Volley {
         int difficulty = MinecraftServer.getDifficulty().ordinal();
         Pos from = shooter.getPosition().add(0, shooter.getEyeHeight() - 0.1, 0);
         Pos aim = target.getPosition().add(0, target.getBoundingBox().height() / 3.0, 0);
-        double base = power * BASE_DAMAGE + triangle(shooter, DIFFICULTY_DAMAGE * difficulty, DAMAGE_SPREAD);
         SweptArrow arrow = new SweptArrow(shooter);
-        arrow.setTag(Archery.ARROW_DAMAGE, Math.ceil(ARROW_SPEED * base));
+        int damageRoll = shooter.random().nextInt(damageRollCount(difficulty));
+        arrow.setTag(Archery.ARROW_DAMAGE, damage(difficulty, damageRoll));
         if (effect != null) {
             arrow.setTag(Archery.ARROW_EFFECT, effect);
         }
@@ -46,7 +43,27 @@ public final class SkeletonVolley implements Volley {
         SoundPlayer.play(shooter, "minecraft:entity.skeleton.shoot", Sound.Source.HOSTILE, 1f, pitch);
     }
 
-    private static double triangle(Creature shooter, double mode, double deviation) {
-        return mode + deviation * (shooter.random().nextDouble() - shooter.random().nextDouble());
+    static double damage(int difficulty, int roll) {
+        return (minimumDamageHalfHearts(difficulty) + roll) / 2.0;
+    }
+
+    private static int damageRollCount(int difficulty) {
+        return maximumDamageHalfHearts(difficulty) - minimumDamageHalfHearts(difficulty) + 1;
+    }
+
+    private static int minimumDamageHalfHearts(int difficulty) {
+        return switch (difficulty) {
+            case 2 -> 6;
+            case 3 -> 8;
+            default -> 4;
+        };
+    }
+
+    private static int maximumDamageHalfHearts(int difficulty) {
+        return switch (difficulty) {
+            case 2 -> 11;
+            case 3 -> 16;
+            default -> 8;
+        };
     }
 }
