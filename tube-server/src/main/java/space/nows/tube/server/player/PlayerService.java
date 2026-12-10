@@ -18,7 +18,7 @@ public final class PlayerService {
     private final PermissionService permissions;
     private volatile space.nows.tube.api.event.EventBus events;
     private final Map<UUID, LoginMode> loginModes = new ConcurrentHashMap<>();
-    private final Map<UUID, MinestomPlayer> players = new ConcurrentHashMap<>();
+    private final Map<UUID, PlayerAdapter> players = new ConcurrentHashMap<>();
     private final TabLists tabLists = new TabLists();
     private final PlayerVisibility visibility = new PlayerVisibility();
 
@@ -36,10 +36,10 @@ public final class PlayerService {
         return events;
     }
 
-    public MinestomPlayer wrap(net.minestom.server.entity.Player handle) {
+    public PlayerAdapter wrap(net.minestom.server.entity.Player handle) {
         return players.computeIfAbsent(handle.getUuid(), uuid -> {
             handle.updateViewableRule(viewer -> visibility.canSee(viewer.getUuid(), uuid));
-            return new MinestomPlayer(handle, worlds, permissions, this);
+            return new PlayerAdapter(handle, worlds, permissions, this);
         });
     }
 

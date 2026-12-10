@@ -10,7 +10,7 @@ import net.minestom.testing.EnvTest;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import space.nows.tube.server.access.PermissionService;
-import space.nows.tube.server.world.MinestomWorld;
+import space.nows.tube.server.world.WorldAdapter;
 import space.nows.tube.server.world.WorldService;
 
 import java.nio.file.Path;
@@ -40,7 +40,7 @@ class PlayerVisibilityTest {
     void aHiddenPlayerStopsBeingShownToTheViewerOnly(Env env) {
         WorldService worlds = new WorldService(directory, "main");
         PlayerService players = new PlayerService(worlds, new PermissionService(directory));
-        var instance = ((MinestomWorld) worlds.defaultWorld()).instance();
+        var instance = ((WorldAdapter) worlds.defaultWorld()).instance();
         var watcher = env.createPlayer(instance, new Pos(0, 42, 0));
         var hider = env.createPlayer(instance, new Pos(2, 42, 0));
         var other = env.createPlayer(instance, new Pos(0, 42, 2));

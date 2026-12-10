@@ -16,12 +16,12 @@ import space.nows.tube.api.world.WorldManager;
 import space.nows.tube.api.world.WorldOptions;
 import space.nows.tube.api.world.generation.WorldGenerator;
 import space.nows.tube.server.config.FileConfig;
-import space.nows.tube.server.entity.MinestomEntity;
-import space.nows.tube.server.entity.MinestomItemEntity;
-import space.nows.tube.server.entity.MinestomLivingEntity;
-import space.nows.tube.server.entity.MinestomMerchant;
-import space.nows.tube.server.entity.MinestomMob;
-import space.nows.tube.server.entity.MinestomVillager;
+import space.nows.tube.server.entity.EntityAdapter;
+import space.nows.tube.server.entity.ItemEntityAdapter;
+import space.nows.tube.server.entity.LivingEntityAdapter;
+import space.nows.tube.server.entity.MerchantAdapter;
+import space.nows.tube.server.entity.MobAdapter;
+import space.nows.tube.server.entity.VillagerAdapter;
 import space.nows.tube.server.mob.trade.MerchantTrades;
 import space.nows.tube.server.mob.Creature;
 import space.nows.tube.server.player.PlayerService;
@@ -53,11 +53,11 @@ public final class WorldService implements WorldManager {
     private final Path root;
     private final String defaultName;
     private final WorldOptions defaultOptions;
-    private final Map<String, MinestomWorld> worlds = new ConcurrentHashMap<>();
+    private final Map<String, WorldAdapter> worlds = new ConcurrentHashMap<>();
     private final Map<String, LongFunction<WorldGenerator>> generators = new ConcurrentHashMap<>();
     private PlayerService players;
     private MerchantTrades merchants;
-    private final Map<Instance, MinestomWorld> byInstance = new ConcurrentHashMap<>();
+    private final Map<Instance, WorldAdapter> byInstance = new ConcurrentHashMap<>();
 
     public WorldService(Path root, String defaultName) {
         this(root, defaultName, WorldOptions.of(WorldOptions.FLAT, 0));
@@ -115,7 +115,7 @@ public final class WorldService implements WorldManager {
         if (name.equals(defaultName)) {
             return false;
         }
-        MinestomWorld world = worlds.get(name);
+        WorldAdapter world = worlds.get(name);
         if (world == null || !world.instance().getPlayers().isEmpty()) {
             return false;
         }
@@ -147,7 +147,7 @@ public final class WorldService implements WorldManager {
 
     @Override
     public void saveAll() {
-        worlds.values().forEach(MinestomWorld::save);
+        worlds.values().forEach(WorldAdapter::save);
     }
 
     public Path folderOf(String name) {
@@ -175,28 +175,28 @@ public final class WorldService implements WorldManager {
         }
         if (entity instanceof Creature creature) {
             if (creature.getEntityType() == net.minestom.server.entity.EntityType.VILLAGER) {
-                return new MinestomVillager(creature, this);
+                return new VillagerAdapter(creature, this);
             }
             if (creature.getEntityType() == net.minestom.server.entity.EntityType.WANDERING_TRADER) {
-                return new MinestomMerchant(creature, this);
+                return new MerchantAdapter(creature, this);
             }
-            return new MinestomMob(creature, this);
+            return new MobAdapter(creature, this);
         }
         if (entity instanceof net.minestom.server.entity.LivingEntity living) {
-            return new MinestomLivingEntity(living, this);
+            return new LivingEntityAdapter(living, this);
         }
         if (entity instanceof net.minestom.server.entity.ItemEntity item) {
-            return new MinestomItemEntity(item, this);
+            return new ItemEntityAdapter(item, this);
         }
-        return new MinestomEntity(entity, this);
+        return new EntityAdapter(entity, this);
     }
 
-    public Optional<MinestomWorld> find(Instance instance) {
+    public Optional<WorldAdapter> find(Instance instance) {
         return Optional.ofNullable(byInstance.get(instance));
     }
 
-    public MinestomWorld of(Instance instance) {
-        MinestomWorld world = byInstance.get(instance);
+    public WorldAdapter of(Instance instance) {
+        WorldAdapter world = byInstance.get(instance);
         if (world == null) {
             throw new IllegalStateException("Instance does not belong to a Tube world");
         }
@@ -204,13 +204,13 @@ public final class WorldService implements WorldManager {
     }
 
     public Instance instanceOf(World world) {
-        if (world instanceof MinestomWorld tubeWorld) {
+        if (world instanceof WorldAdapter tubeWorld) {
             return tubeWorld.instance();
         }
         throw new IllegalArgumentException("Unknown world implementation: " + world);
     }
 
-    private MinestomWorld open(String name, WorldOptions requested) {
+    private WorldAdapter open(String name, WorldOptions requested) {
         Path directory = root.resolve(name);
         try {
             Files.createDirectories(directory);
@@ -241,17 +241,17 @@ public final class WorldService implements WorldManager {
         InstanceContainer instance = MinecraftServer.getInstanceManager()
                 .createInstanceContainer(dimension(options.environment()), new AnvilLoader(directory, Key.key(dimensionKey(options.environment()))));
         instance.setChunkSupplier(LightingChunk::new);
-        instance.setGenerator(unit -> generator.generate(new MinestomChunkBuilder(unit)));
+        instance.setGenerator(unit -> generator.generate(new ChunkBuilderAdapter(unit)));
         instance.setWorldAge((long) settings.getDouble("age", 0));
         instance.setTime((long) settings.getDouble("time", 1000));
         RuleBook.load(instance, settings);
 
-        MinestomWorld world = new MinestomWorld(name, instance, spawn, options, this);
+        WorldAdapter world = new WorldAdapter(name, instance, spawn, options, this);
         byInstance.put(instance, world);
         return world;
     }
 
-    void saveState(MinestomWorld world) {
+    void saveState(WorldAdapter world) {
         FileConfig settings = FileConfig.load(root.resolve(world.name()).resolve("tube-world.yml"));
         settings.set("time", world.instance().getTime());
         settings.set("age", world.instance().getWorldAge());
@@ -259,7 +259,7 @@ public final class WorldService implements WorldManager {
         settings.save();
     }
 
-    void saveSpawn(MinestomWorld world, double[] spawn) {
+    void saveSpawn(WorldAdapter world, double[] spawn) {
         FileConfig settings = FileConfig.load(root.resolve(world.name()).resolve("tube-world.yml"));
         settings.set("spawn.x", spawn[0]);
         settings.set("spawn.y", spawn[1]);

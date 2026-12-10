@@ -6,7 +6,7 @@ import net.minestom.server.scoreboard.Sidebar.ScoreboardLine;
 import space.nows.tube.api.entity.player.Player;
 import space.nows.tube.api.scoreboard.Sidebar;
 import space.nows.tube.api.scoreboard.SidebarLine;
-import space.nows.tube.server.player.MinestomPlayer;
+import space.nows.tube.server.player.PlayerAdapter;
 import space.nows.tube.server.player.PlayerService;
 
 import java.util.Comparator;
@@ -15,13 +15,13 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 
-final class MinestomSidebar implements Sidebar {
+final class SidebarAdapter implements Sidebar {
 
     private final net.minestom.server.scoreboard.Sidebar sidebar;
     private final PlayerService players;
     private boolean numbersHidden;
 
-    MinestomSidebar(Component title, PlayerService players) {
+    SidebarAdapter(Component title, PlayerService players) {
         this.sidebar = new net.minestom.server.scoreboard.Sidebar(Objects.requireNonNullElse(title, Component.empty()));
         this.players = players;
     }
@@ -88,12 +88,12 @@ final class MinestomSidebar implements Sidebar {
 
     @Override
     public void show(Player player) {
-        sidebar.addViewer(((MinestomPlayer) player).handle());
+        sidebar.addViewer(((PlayerAdapter) player).handle());
     }
 
     @Override
     public void hide(Player player) {
-        sidebar.removeViewer(((MinestomPlayer) player).handle());
+        sidebar.removeViewer(((PlayerAdapter) player).handle());
     }
 
     @Override

@@ -52,7 +52,7 @@ import space.nows.tube.server.entity.ItemDrops;
 import space.nows.tube.server.event.DefaultEventBus;
 import space.nows.tube.server.event.EventBridge;
 import space.nows.tube.server.gameplay.SurvivalRules;
-import space.nows.tube.server.inventory.MinestomInventory;
+import space.nows.tube.server.inventory.InventoryAdapter;
 import space.nows.tube.server.player.CommandAccess;
 import space.nows.tube.server.player.IdleKicker;
 import space.nows.tube.server.player.PlayerDataStore;
@@ -263,7 +263,7 @@ public final class DedicatedServer implements Server {
         if (rows < 1 || rows > 6) {
             throw new IllegalArgumentException("rows must be between 1 and 6");
         }
-        return new MinestomInventory(new net.minestom.server.inventory.Inventory(InventoryType.valueOf("CHEST_" + rows + "_ROW"), title));
+        return new InventoryAdapter(new net.minestom.server.inventory.Inventory(InventoryType.valueOf("CHEST_" + rows + "_ROW"), title));
     }
 
     @Override

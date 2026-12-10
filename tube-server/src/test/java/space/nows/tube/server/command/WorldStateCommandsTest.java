@@ -18,9 +18,9 @@ import space.nows.tube.api.world.Weather;
 import space.nows.tube.api.world.World;
 import space.nows.tube.server.access.PermissionService;
 import space.nows.tube.server.command.builtin.BuiltinCommands;
-import space.nows.tube.server.player.MinestomPlayer;
+import space.nows.tube.server.player.PlayerAdapter;
 import space.nows.tube.server.player.PlayerService;
-import space.nows.tube.server.world.MinestomWorld;
+import space.nows.tube.server.world.WorldAdapter;
 import space.nows.tube.server.world.WorldService;
 
 import java.lang.reflect.Proxy;
@@ -34,7 +34,7 @@ class WorldStateCommandsTest {
     @TempDir
     Path directory;
 
-    private record Setup(CommandService commands, MinestomPlayer player, World world) {
+    private record Setup(CommandService commands, PlayerAdapter player, World world) {
     }
 
     private Setup setup(Env env) {
@@ -43,7 +43,7 @@ class WorldStateCommandsTest {
         PlayerService players = new PlayerService(worlds, permissions);
         CommandService commands = new CommandService(players);
         World world = worlds.defaultWorld();
-        MinestomPlayer player = players.wrap(env.createPlayer(((MinestomWorld) world).instance(), new Pos(10, 42, 10)));
+        PlayerAdapter player = players.wrap(env.createPlayer(((WorldAdapter) world).instance(), new Pos(10, 42, 10)));
         permissions.setOp(player.uuid(), player.name(), true);
         Server server = (Server) Proxy.newProxyInstance(Server.class.getClassLoader(), new Class<?>[] {Server.class}, (proxy, method, args) -> switch (method.getName()) {
             case "players" -> List.copyOf(players.online());
@@ -56,7 +56,7 @@ class WorldStateCommandsTest {
 
     private static List<String> run(Setup setup, String line) {
         List<String> messages = new ArrayList<>();
-        MinestomPlayer player = setup.player();
+        PlayerAdapter player = setup.player();
         CommandSender recorder = (CommandSender) Proxy.newProxyInstance(CommandSender.class.getClassLoader(),
                 new Class<?>[] {CommandSender.class, space.nows.tube.api.entity.player.Player.class}, (proxy, method, args) -> {
                     if (method.getName().equals("sendMessage") && args[0] instanceof Component component) {

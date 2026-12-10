@@ -10,9 +10,9 @@ import space.nows.tube.server.world.WorldService;
 import java.util.List;
 import java.util.Optional;
 
-public class MinestomMerchant extends MinestomMob implements Merchant {
+public class MerchantAdapter extends MobAdapter implements Merchant {
 
-    public MinestomMerchant(Creature creature, WorldService worlds) {
+    public MerchantAdapter(Creature creature, WorldService worlds) {
         super(creature, worlds);
     }
 

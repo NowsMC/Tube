@@ -31,7 +31,7 @@ class WorldCreationTest {
     }
 
     private static void release(World world) {
-        MinestomWorld minestom = (MinestomWorld) world;
+        WorldAdapter minestom = (WorldAdapter) world;
         List.copyOf(minestom.instance().getChunks()).forEach(minestom.instance()::unloadChunk);
     }
 

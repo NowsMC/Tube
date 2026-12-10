@@ -13,7 +13,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import space.nows.tube.server.access.PermissionService;
 import space.nows.tube.server.player.PlayerService;
-import space.nows.tube.server.world.MinestomWorld;
+import space.nows.tube.server.world.WorldAdapter;
 import space.nows.tube.server.world.WorldService;
 
 import java.nio.file.Path;
@@ -24,13 +24,13 @@ class AttributesAndSightTest {
     @TempDir
     Path directory;
 
-    private MinestomWorld world;
+    private WorldAdapter world;
     private PlayerService players;
 
     private void setup() {
         WorldService worlds = new WorldService(directory, "main");
         players = new PlayerService(worlds, new PermissionService(directory));
-        world = (MinestomWorld) worlds.defaultWorld();
+        world = (WorldAdapter) worlds.defaultWorld();
         world.instance().loadChunk(0, 0).join();
     }
 

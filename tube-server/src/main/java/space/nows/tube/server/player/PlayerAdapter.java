@@ -12,27 +12,27 @@ import space.nows.tube.api.entity.player.ResourcePack;
 import space.nows.tube.api.entity.player.Skin;
 import space.nows.tube.api.inventory.Inventory;
 import space.nows.tube.server.access.PermissionService;
-import space.nows.tube.server.entity.MinestomLivingEntity;
-import space.nows.tube.server.inventory.MinestomInventory;
-import space.nows.tube.server.inventory.MinestomMerchantInventory;
+import space.nows.tube.server.entity.LivingEntityAdapter;
+import space.nows.tube.server.inventory.InventoryAdapter;
+import space.nows.tube.server.inventory.MerchantInventoryAdapter;
 import space.nows.tube.server.mob.trade.MerchantTrades;
 import space.nows.tube.server.mob.trade.TradeSession;
-import space.nows.tube.server.scoreboard.MinestomTabList;
+import space.nows.tube.server.scoreboard.TabListAdapter;
 import space.nows.tube.server.world.WorldService;
 
 import java.net.InetSocketAddress;
 import java.time.Duration;
 import java.util.Optional;
 
-public final class MinestomPlayer extends MinestomLivingEntity implements Player {
+public final class PlayerAdapter extends LivingEntityAdapter implements Player {
 
     private final net.minestom.server.entity.Player player;
     private final PermissionService permissions;
     private final PlayerService service;
     private volatile String clientBrand;
-    private final MinestomTabList tabList;
+    private final TabListAdapter tabList;
 
-    MinestomPlayer(net.minestom.server.entity.Player player, WorldService worlds, PermissionService permissions, PlayerService service) {
+    PlayerAdapter(net.minestom.server.entity.Player player, WorldService worlds, PermissionService permissions, PlayerService service) {
         super(player, worlds);
         this.player = player;
         this.permissions = permissions;
@@ -89,7 +89,7 @@ public final class MinestomPlayer extends MinestomLivingEntity implements Player
 
     @Override
     public Inventory inventory() {
-        return new MinestomInventory(player.getInventory());
+        return new InventoryAdapter(player.getInventory());
     }
 
     @Override
@@ -180,7 +180,7 @@ public final class MinestomPlayer extends MinestomLivingEntity implements Player
 
     @Override
     public void openInventory(Inventory inventory) {
-        if (inventory instanceof MinestomInventory tube && tube.handle() instanceof net.minestom.server.inventory.Inventory container) {
+        if (inventory instanceof InventoryAdapter tube && tube.handle() instanceof net.minestom.server.inventory.Inventory container) {
             player.openInventory(container);
             return;
         }
@@ -191,7 +191,7 @@ public final class MinestomPlayer extends MinestomLivingEntity implements Player
     public Optional<Inventory> openedInventory() {
         return Optional.ofNullable(player.getOpenInventory()).map(inventory -> {
             TradeSession session = MerchantTrades.sessionOf(inventory);
-            return session == null ? new MinestomInventory(inventory) : new MinestomMerchantInventory(inventory, session, worlds);
+            return session == null ? new InventoryAdapter(inventory) : new MerchantInventoryAdapter(inventory, session, worlds);
         });
     }
 
@@ -218,7 +218,7 @@ public final class MinestomPlayer extends MinestomLivingEntity implements Player
     }
 
     private static void refreshViewers(space.nows.tube.api.entity.player.Player target) {
-        if (target instanceof MinestomPlayer minestom) {
+        if (target instanceof PlayerAdapter minestom) {
             minestom.player.updateViewableRule();
         }
     }

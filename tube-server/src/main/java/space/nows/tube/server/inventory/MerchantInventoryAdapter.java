@@ -11,12 +11,12 @@ import space.nows.tube.server.world.WorldService;
 import java.util.List;
 import java.util.Optional;
 
-public final class MinestomMerchantInventory extends MinestomInventory implements MerchantInventory {
+public final class MerchantInventoryAdapter extends InventoryAdapter implements MerchantInventory {
 
     private final TradeSession session;
     private final WorldService worlds;
 
-    public MinestomMerchantInventory(AbstractInventory inventory, TradeSession session, WorldService worlds) {
+    public MerchantInventoryAdapter(AbstractInventory inventory, TradeSession session, WorldService worlds) {
         super(inventory);
         this.session = session;
         this.worlds = worlds;

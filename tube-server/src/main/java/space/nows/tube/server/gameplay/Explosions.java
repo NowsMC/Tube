@@ -48,7 +48,7 @@ public final class Explosions {
         List<Point> destroyed = breakBlocks ? affectedBlocks(instance, center, power) : List.of();
         EventBus bus = events;
         WorldService worldService = worlds;
-        var world = worldService == null ? java.util.Optional.<space.nows.tube.server.world.MinestomWorld>empty() : worldService.find(instance);
+        var world = worldService == null ? java.util.Optional.<space.nows.tube.server.world.WorldAdapter>empty() : worldService.find(instance);
         if (bus != null && world.isPresent()) {
             List<ExplosionEvent.BlockPosition> positions = new ArrayList<>();
             for (Point point : destroyed) {

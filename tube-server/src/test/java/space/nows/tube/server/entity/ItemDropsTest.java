@@ -22,7 +22,7 @@ import space.nows.tube.server.access.PermissionService;
 import space.nows.tube.server.event.DefaultEventBus;
 import space.nows.tube.server.event.EventBridge;
 import space.nows.tube.server.player.PlayerService;
-import space.nows.tube.server.world.MinestomWorld;
+import space.nows.tube.server.world.WorldAdapter;
 import space.nows.tube.server.world.WorldService;
 
 import java.nio.file.Path;
@@ -37,14 +37,14 @@ class ItemDropsTest {
 
     private final DefaultEventBus bus = new DefaultEventBus();
     private WorldService worlds;
-    private MinestomWorld world;
+    private WorldAdapter world;
 
     private Player join(Env env) {
         worlds = new WorldService(directory, "main");
         PlayerService players = new PlayerService(worlds, new PermissionService(directory));
         new EventBridge(bus, players, worlds).install(MinecraftServer.getGlobalEventHandler());
         new ItemDrops(bus, players, worlds).install(MinecraftServer.getGlobalEventHandler());
-        world = (MinestomWorld) worlds.defaultWorld();
+        world = (WorldAdapter) worlds.defaultWorld();
         return env.createPlayer(world.instance(), new Pos(0, 42, 0));
     }
 

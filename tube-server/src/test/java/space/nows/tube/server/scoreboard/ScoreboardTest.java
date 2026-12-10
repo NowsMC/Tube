@@ -222,7 +222,7 @@ class ScoreboardTest {
         var headers = connection.trackIncoming(PlayerListHeaderAndFooterPacket.class);
         var updates = connection.trackIncoming(PlayerInfoUpdatePacket.class);
 
-        MinestomTabList list = players.tabLists().of(handle);
+        TabListAdapter list = players.tabLists().of(handle);
         list.replay();
         env.tick();
 

@@ -4,11 +4,11 @@ import net.minestom.server.inventory.AbstractInventory;
 import space.nows.tube.api.inventory.Inventory;
 import space.nows.tube.api.inventory.ItemStack;
 
-public class MinestomInventory implements Inventory {
+public class InventoryAdapter implements Inventory {
 
     private final AbstractInventory handle;
 
-    public MinestomInventory(AbstractInventory handle) {
+    public InventoryAdapter(AbstractInventory handle) {
         this.handle = handle;
     }
 
@@ -43,7 +43,7 @@ public class MinestomInventory implements Inventory {
 
     @Override
     public boolean equals(Object other) {
-        return other instanceof MinestomInventory inventory && inventory.handle == handle;
+        return other instanceof InventoryAdapter inventory && inventory.handle == handle;
     }
 
     @Override

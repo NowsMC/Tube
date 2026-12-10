@@ -9,12 +9,12 @@ import java.util.concurrent.ConcurrentHashMap;
 
 public final class TabLists {
 
-    private final Map<UUID, MinestomTabList> lists = new ConcurrentHashMap<>();
+    private final Map<UUID, TabListAdapter> lists = new ConcurrentHashMap<>();
 
-    public MinestomTabList of(Player viewer) {
+    public TabListAdapter of(Player viewer) {
         return lists.compute(viewer.getUuid(), (id, list) -> {
             if (list == null) {
-                return new MinestomTabList(viewer);
+                return new TabListAdapter(viewer);
             }
             list.attach(viewer);
             return list;
@@ -24,11 +24,11 @@ public final class TabLists {
     void joined(Player player) {
         UUID id = player.getUuid();
         MinecraftServer.getSchedulerManager().scheduleNextTick(() -> {
-            MinestomTabList own = lists.get(id);
+            TabListAdapter own = lists.get(id);
             if (own != null) {
                 own.replay();
             }
-            for (MinestomTabList list : lists.values()) {
+            for (TabListAdapter list : lists.values()) {
                 if (list != own) {
                     list.targetJoined(id);
                 }

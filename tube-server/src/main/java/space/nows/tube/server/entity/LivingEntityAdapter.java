@@ -8,17 +8,17 @@ import space.nows.tube.api.inventory.ItemStack;
 import space.nows.tube.server.inventory.ItemMapper;
 import space.nows.tube.server.world.WorldService;
 
-public class MinestomLivingEntity extends MinestomEntity implements LivingEntity {
+public class LivingEntityAdapter extends EntityAdapter implements LivingEntity {
 
     private final net.minestom.server.entity.LivingEntity living;
 
-    public MinestomLivingEntity(net.minestom.server.entity.LivingEntity handle, WorldService worlds) {
+    public LivingEntityAdapter(net.minestom.server.entity.LivingEntity handle, WorldService worlds) {
         super(handle, worlds);
         this.living = handle;
     }
 
     @Override
-    public net.minestom.server.entity.LivingEntity minestom() {
+    public net.minestom.server.entity.LivingEntity nativeEntity() {
         return living;
     }
 
@@ -29,27 +29,27 @@ public class MinestomLivingEntity extends MinestomEntity implements LivingEntity
 
     @Override
     public int fireTicks() {
-        return minestom().getFireTicks();
+        return nativeEntity().getFireTicks();
     }
 
     @Override
     public void setFireTicks(int ticks) {
-        minestom().setFireTicks(ticks);
+        nativeEntity().setFireTicks(ticks);
     }
 
     @Override
     public boolean isGliding() {
-        return minestom().isFlyingWithElytra();
+        return nativeEntity().isFlyingWithElytra();
     }
 
     @Override
     public double attribute(String key) {
-        return minestom().getAttributeValue(attribute(key, true));
+        return nativeEntity().getAttributeValue(attribute(key, true));
     }
 
     @Override
     public double baseAttribute(String key) {
-        return minestom().getAttribute(attribute(key, true)).getBaseValue();
+        return nativeEntity().getAttribute(attribute(key, true)).getBaseValue();
     }
 
     @Override
@@ -59,7 +59,7 @@ public class MinestomLivingEntity extends MinestomEntity implements LivingEntity
 
     @Override
     public void setBaseAttribute(String key, double value) {
-        minestom().getAttribute(attribute(key, true)).setBaseValue(value);
+        nativeEntity().getAttribute(attribute(key, true)).setBaseValue(value);
     }
 
     private static net.minestom.server.entity.attribute.Attribute attribute(String key, boolean required) {
@@ -72,12 +72,12 @@ public class MinestomLivingEntity extends MinestomEntity implements LivingEntity
 
     @Override
     public boolean hasLineOfSight(space.nows.tube.api.entity.Entity other) {
-        if (!(other instanceof MinestomEntity target) || target.minestom().getInstance() != minestom().getInstance() || minestom().getInstance() == null) {
+        if (!(other instanceof EntityAdapter target) || target.nativeEntity().getInstance() != nativeEntity().getInstance() || nativeEntity().getInstance() == null) {
             return false;
         }
-        net.minestom.server.coordinate.Point from = minestom().getPosition().add(0, minestom().getEyeHeight(), 0);
-        net.minestom.server.coordinate.Point to = target.minestom().getPosition().add(0, target.minestom().getEyeHeight(), 0);
-        return space.nows.tube.server.world.LineOfSight.clear(minestom().getInstance(), from, to);
+        net.minestom.server.coordinate.Point from = nativeEntity().getPosition().add(0, nativeEntity().getEyeHeight(), 0);
+        net.minestom.server.coordinate.Point to = target.nativeEntity().getPosition().add(0, target.nativeEntity().getEyeHeight(), 0);
+        return space.nows.tube.server.world.LineOfSight.clear(nativeEntity().getInstance(), from, to);
     }
 
     @Override

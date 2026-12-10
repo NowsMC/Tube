@@ -12,7 +12,7 @@ import space.nows.tube.api.entity.player.GameMode;
 import space.nows.tube.api.text.Text;
 import space.nows.tube.api.world.Location;
 import space.nows.tube.server.access.PermissionService;
-import space.nows.tube.server.world.MinestomWorld;
+import space.nows.tube.server.world.WorldAdapter;
 import space.nows.tube.server.world.WorldService;
 
 import java.nio.file.Path;
@@ -27,8 +27,8 @@ class PlayerApiTest {
     void changesGameModeAndHealth(Env env) {
         WorldService worlds = new WorldService(directory, "main");
         PlayerService players = new PlayerService(worlds, new PermissionService(directory));
-        var handle = env.createPlayer(((MinestomWorld) worlds.defaultWorld()).instance(), new Pos(0, 42, 0));
-        MinestomPlayer player = players.wrap(handle);
+        var handle = env.createPlayer(((WorldAdapter) worlds.defaultWorld()).instance(), new Pos(0, 42, 0));
+        PlayerAdapter player = players.wrap(handle);
 
         player.setGameMode(GameMode.CREATIVE);
         player.setHealth(7);
@@ -42,8 +42,8 @@ class PlayerApiTest {
     void teleportsBetweenWorlds(Env env) {
         WorldService worlds = new WorldService(directory, "main");
         PlayerService players = new PlayerService(worlds, new PermissionService(directory));
-        var handle = env.createPlayer(((MinestomWorld) worlds.defaultWorld()).instance(), new Pos(0, 42, 0));
-        MinestomPlayer player = players.wrap(handle);
+        var handle = env.createPlayer(((WorldAdapter) worlds.defaultWorld()).instance(), new Pos(0, 42, 0));
+        PlayerAdapter player = players.wrap(handle);
         var other = worlds.load("other");
 
         player.teleport(new Location(other, 5, 50, 5)).join();
@@ -55,7 +55,7 @@ class PlayerApiTest {
     @Test
     void sendsRichTextWithoutFailing(Env env) {
         WorldService worlds = new WorldService(directory, "main");
-        MinestomPlayer player = new PlayerService(worlds, new PermissionService(directory)).wrap(env.createPlayer(((MinestomWorld) worlds.defaultWorld()).instance(), new Pos(0, 42, 0)));
+        PlayerAdapter player = new PlayerService(worlds, new PermissionService(directory)).wrap(env.createPlayer(((WorldAdapter) worlds.defaultWorld()).instance(), new Pos(0, 42, 0)));
         player.sendMessage(Text.mini("<green>hello"));
         player.sendActionBar(Text.mini("<gold>bar"));
         player.showTitle(Text.mini("<red>title"), Text.plain("sub"));

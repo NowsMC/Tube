@@ -15,9 +15,9 @@ import space.nows.tube.api.command.CommandSender;
 import space.nows.tube.api.entity.player.GameMode;
 import space.nows.tube.server.access.PermissionService;
 import space.nows.tube.server.command.builtin.BuiltinCommands;
-import space.nows.tube.server.player.MinestomPlayer;
+import space.nows.tube.server.player.PlayerAdapter;
 import space.nows.tube.server.player.PlayerService;
-import space.nows.tube.server.world.MinestomWorld;
+import space.nows.tube.server.world.WorldAdapter;
 import space.nows.tube.server.world.WorldService;
 
 import java.lang.reflect.Proxy;
@@ -33,7 +33,7 @@ class VanillaCommandsTest {
 
     private final List<String> broadcasts = new ArrayList<>();
 
-    private record Setup(CommandService commands, MinestomPlayer player, PermissionService permissions) {
+    private record Setup(CommandService commands, PlayerAdapter player, PermissionService permissions) {
     }
 
     private Setup setup(Env env, boolean operator) {
@@ -41,7 +41,7 @@ class VanillaCommandsTest {
         PermissionService permissions = new PermissionService(directory);
         PlayerService players = new PlayerService(worlds, permissions);
         CommandService commands = new CommandService(players);
-        MinestomPlayer player = players.wrap(env.createPlayer(((MinestomWorld) worlds.defaultWorld()).instance(), new Pos(10, 42, 10)));
+        PlayerAdapter player = players.wrap(env.createPlayer(((WorldAdapter) worlds.defaultWorld()).instance(), new Pos(10, 42, 10)));
         if (operator) {
             permissions.setOp(player.uuid(), player.name(), true);
         }
@@ -61,7 +61,7 @@ class VanillaCommandsTest {
         return new Setup(commands, player, permissions);
     }
 
-    private static List<String> capture(MinestomPlayer player, CommandService commands, String line) {
+    private static List<String> capture(PlayerAdapter player, CommandService commands, String line) {
         List<String> messages = new ArrayList<>();
         CommandSender recorder = new CommandSender() {
             @Override

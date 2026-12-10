@@ -6,7 +6,7 @@ import net.minestom.server.registry.RegistryKey;
 import space.nows.tube.api.world.Block;
 import space.nows.tube.api.world.generation.ChunkBuilder;
 
-final class MinestomChunkBuilder implements ChunkBuilder {
+final class ChunkBuilderAdapter implements ChunkBuilder {
 
     private final GenerationUnit unit;
     private final int startX;
@@ -14,7 +14,7 @@ final class MinestomChunkBuilder implements ChunkBuilder {
     private final int minY;
     private final int maxY;
 
-    MinestomChunkBuilder(GenerationUnit unit) {
+    ChunkBuilderAdapter(GenerationUnit unit) {
         this.unit = unit;
         this.startX = unit.absoluteStart().blockX();
         this.startZ = unit.absoluteStart().blockZ();

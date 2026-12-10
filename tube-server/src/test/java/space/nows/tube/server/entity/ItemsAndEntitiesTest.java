@@ -32,10 +32,10 @@ import space.nows.tube.server.DedicatedServer;
 import space.nows.tube.server.access.PermissionService;
 import space.nows.tube.server.event.DefaultEventBus;
 import space.nows.tube.server.event.EventBridge;
-import space.nows.tube.server.inventory.MinestomInventory;
-import space.nows.tube.server.player.MinestomPlayer;
+import space.nows.tube.server.inventory.InventoryAdapter;
+import space.nows.tube.server.player.PlayerAdapter;
 import space.nows.tube.server.player.PlayerService;
-import space.nows.tube.server.world.MinestomWorld;
+import space.nows.tube.server.world.WorldAdapter;
 import space.nows.tube.server.world.WorldService;
 
 import java.nio.file.Path;
@@ -52,16 +52,16 @@ class ItemsAndEntitiesTest {
     private WorldService worlds;
     private PlayerService players;
 
-    private MinestomPlayer join(Env env) {
+    private PlayerAdapter join(Env env) {
         worlds = new WorldService(directory, "main");
         players = new PlayerService(worlds, new PermissionService(directory));
         new EventBridge(bus, players, worlds).install(MinecraftServer.getGlobalEventHandler());
-        return players.wrap(env.createPlayer(((MinestomWorld) worlds.defaultWorld()).instance(), new Pos(0, 42, 0)));
+        return players.wrap(env.createPlayer(((WorldAdapter) worlds.defaultWorld()).instance(), new Pos(0, 42, 0)));
     }
 
     @Test
     void itemsKeepTheirNameAndLoreThroughAnInventory(Env env) {
-        MinestomPlayer player = join(env);
+        PlayerAdapter player = join(env);
         ItemStack sword = ItemStack.of("diamond_sword", 1)
                 .withName(Text.mini("<red>Blade"))
                 .withLore(List.of(Text.plain("sharp")));
@@ -79,7 +79,7 @@ class ItemsAndEntitiesTest {
 
     @Test
     void equipmentAndHeldSlotWork(Env env) {
-        MinestomPlayer player = join(env);
+        PlayerAdapter player = join(env);
 
         player.setEquipment(EquipmentSlot.HEAD, ItemStack.of("iron_helmet"));
         player.inventory().setItem(3, ItemStack.of("apple", 4));
@@ -93,7 +93,7 @@ class ItemsAndEntitiesTest {
 
     @Test
     void potionEffectsAreAppliedAndRemoved(Env env) {
-        MinestomPlayer player = join(env);
+        PlayerAdapter player = join(env);
 
         player.addEffect(space.nows.tube.api.entity.effect.PotionEffect.of("speed", 200, 1));
 
@@ -107,7 +107,7 @@ class ItemsAndEntitiesTest {
 
     @Test
     void chunksCanBeLoadedAndUnloaded(Env env) {
-        MinestomPlayer player = join(env);
+        PlayerAdapter player = join(env);
         var world = worlds.defaultWorld();
 
         world.loadChunk(40, 41).join();
@@ -120,7 +120,7 @@ class ItemsAndEntitiesTest {
 
     @Test
     void cancelledTeleportsLeaveThePlayerInPlace(Env env) {
-        MinestomPlayer player = join(env);
+        PlayerAdapter player = join(env);
         players.attachEvents(bus);
         bus.subscribe(space.nows.tube.api.event.player.PlayerTeleportEvent.class, event -> event.setCancelled(true));
         double before = player.location().x();
@@ -132,21 +132,21 @@ class ItemsAndEntitiesTest {
 
     @Test
     void containersOpenForPlayers(Env env) {
-        MinestomPlayer player = join(env);
+        PlayerAdapter player = join(env);
         Inventory menu = new DedicatedServer(() -> "26.2", directory).createInventory(Component.text("Menu"), 3);
 
         assertEquals(27, menu.size());
         menu.setItem(4, ItemStack.of("emerald", 2));
         player.openInventory(menu);
 
-        assertSame(((MinestomInventory) menu).handle(), ((net.minestom.server.entity.Player) playerHandle(player)).getOpenInventory());
+        assertSame(((InventoryAdapter) menu).handle(), ((net.minestom.server.entity.Player) playerHandle(player)).getOpenInventory());
         assertThrows(IllegalArgumentException.class, () -> new DedicatedServer(() -> "26.2", directory).createInventory(Component.text("x"), 7));
         assertThrows(IllegalArgumentException.class, () -> player.openInventory(player.inventory()));
     }
 
     @Test
     void clicksCanBeCancelled(Env env) {
-        MinestomPlayer player = join(env);
+        PlayerAdapter player = join(env);
         Inventory menu = new DedicatedServer(() -> "26.2", directory).createInventory(Component.text("Menu"), 1);
         menu.setItem(2, ItemStack.of("emerald"));
         player.openInventory(menu);
@@ -157,7 +157,7 @@ class ItemsAndEntitiesTest {
         });
 
         var click = new net.minestom.server.event.inventory.InventoryPreClickEvent(
-                ((MinestomInventory) menu).handle(), (net.minestom.server.entity.Player) playerHandle(player), new Click.Left(2));
+                ((InventoryAdapter) menu).handle(), (net.minestom.server.entity.Player) playerHandle(player), new Click.Left(2));
         EventDispatcher.call(click);
 
         assertEquals(List.of("minecraft:emerald@2"), clicks);
@@ -166,7 +166,7 @@ class ItemsAndEntitiesTest {
 
     @Test
     void worldsSpawnLivingAndPlainEntities(Env env) {
-        MinestomPlayer player = join(env);
+        PlayerAdapter player = join(env);
         var world = player.world();
         Location spot = new Location(world, 4, 42, 4);
 
@@ -193,7 +193,7 @@ class ItemsAndEntitiesTest {
 
     @Test
     void entityEventsReachPlugins(Env env) {
-        MinestomPlayer player = join(env);
+        PlayerAdapter player = join(env);
         var world = player.world();
         List<String> log = new ArrayList<>();
         bus.subscribe(EntitySpawnEvent.class, event -> log.add("spawn:" + event.entity().type()));
@@ -204,11 +204,11 @@ class ItemsAndEntitiesTest {
         bus.subscribe(EntityDeathEvent.class, event -> log.add("death:" + event.entity().type()));
 
         var zombie = (LivingEntity) world.spawn("zombie", new Location(world, 4, 42, 4));
-        ((MinestomLivingEntity) zombie).minestom().damage(DamageType.GENERIC, 4f);
+        ((LivingEntityAdapter) zombie).nativeEntity().damage(DamageType.GENERIC, 4f);
         assertEquals(zombie.maxHealth(), zombie.health());
 
         bus.subscribe(EntityDamageEvent.class, space.nows.tube.api.event.EventPriority.HIGHEST, false, event -> event.setCancelled(false));
-        ((MinestomLivingEntity) zombie).minestom().damage(DamageType.GENERIC, 1000f);
+        ((LivingEntityAdapter) zombie).nativeEntity().damage(DamageType.GENERIC, 1000f);
 
         assertEquals(List.of("spawn:minecraft:zombie", "damage:4.0", "damage:1000.0", "death:minecraft:zombie"), log);
     }
@@ -232,11 +232,11 @@ class ItemsAndEntitiesTest {
         });
 
         var zombie = (LivingEntity) world.spawn("zombie", new Location(world, 4, 42, 4));
-        ((MinestomLivingEntity) zombie).minestom().damage(DamageType.GENERIC, 3f);
+        ((LivingEntityAdapter) zombie).nativeEntity().damage(DamageType.GENERIC, 3f);
         assertEquals(zombie.maxHealth() - 6, zombie.health());
 
-        ((MinestomLivingEntity) zombie).minestom().kill();
-        var instance = ((MinestomWorld) worlds.defaultWorld()).instance();
+        ((LivingEntityAdapter) zombie).nativeEntity().kill();
+        var instance = ((WorldAdapter) worlds.defaultWorld()).instance();
         boolean diamond = instance.getEntities().stream().anyMatch(entity -> entity instanceof net.minestom.server.entity.ItemEntity item
                 && item.getItemStack().material() == net.minestom.server.item.Material.DIAMOND);
         boolean orb = instance.getEntities().stream().anyMatch(net.minestom.server.entity.ExperienceOrb.class::isInstance);
@@ -245,7 +245,7 @@ class ItemsAndEntitiesTest {
         assertFalse(orb);
     }
 
-    private static Object playerHandle(MinestomPlayer player) {
-        return player.minestom();
+    private static Object playerHandle(PlayerAdapter player) {
+        return player.nativeEntity();
     }
 }

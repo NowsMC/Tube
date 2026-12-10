@@ -20,7 +20,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 
-public final class MinestomTabList implements TabList {
+public final class TabListAdapter implements TabList {
 
     private static final EnumSet<Action> ADD = EnumSet.of(Action.ADD_PLAYER, Action.UPDATE_LISTED, Action.UPDATE_LATENCY,
             Action.UPDATE_GAME_MODE, Action.UPDATE_DISPLAY_NAME, Action.UPDATE_LIST_ORDER);
@@ -33,7 +33,7 @@ public final class MinestomTabList implements TabList {
     private Component header;
     private Component footer;
 
-    MinestomTabList(net.minestom.server.entity.Player viewer) {
+    TabListAdapter(net.minestom.server.entity.Player viewer) {
         this.viewer = viewer;
     }
 

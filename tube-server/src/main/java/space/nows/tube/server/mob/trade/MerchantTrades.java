@@ -24,7 +24,7 @@ import space.nows.tube.api.event.EventBus;
 import space.nows.tube.api.event.entity.MerchantTradeEvent;
 import space.nows.tube.server.inventory.ItemMapper;
 import space.nows.tube.server.mob.Creature;
-import space.nows.tube.server.player.MinestomPlayer;
+import space.nows.tube.server.player.PlayerAdapter;
 import space.nows.tube.server.world.WorldService;
 
 import java.util.ArrayList;
@@ -57,7 +57,7 @@ public final class MerchantTrades {
     }
 
     public boolean openTrade(Creature merchant, space.nows.tube.api.entity.player.Player player) {
-        if (!(player instanceof MinestomPlayer wrapped)) {
+        if (!(player instanceof PlayerAdapter wrapped)) {
             throw new IllegalArgumentException("Player is not managed by Tube");
         }
         Player handle = wrapped.handle();

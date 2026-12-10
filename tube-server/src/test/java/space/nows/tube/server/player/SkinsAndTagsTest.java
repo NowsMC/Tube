@@ -12,7 +12,7 @@ import org.junit.jupiter.api.io.TempDir;
 import space.nows.tube.api.entity.player.LoginMode;
 import space.nows.tube.api.entity.player.Skin;
 import space.nows.tube.server.access.PermissionService;
-import space.nows.tube.server.world.MinestomWorld;
+import space.nows.tube.server.world.WorldAdapter;
 import space.nows.tube.server.world.WorldService;
 
 import java.nio.file.Path;
@@ -25,15 +25,15 @@ class SkinsAndTagsTest {
     @TempDir
     Path directory;
 
-    private MinestomPlayer join(Env env, PlayerService players, WorldService worlds) {
-        return players.wrap(env.createPlayer(((MinestomWorld) worlds.defaultWorld()).instance(), new Pos(0, 42, 0)));
+    private PlayerAdapter join(Env env, PlayerService players, WorldService worlds) {
+        return players.wrap(env.createPlayer(((WorldAdapter) worlds.defaultWorld()).instance(), new Pos(0, 42, 0)));
     }
 
     @Test
     void skinsCanBeReadAndReplaced(Env env) {
         WorldService worlds = new WorldService(directory, "main");
         PlayerService players = new PlayerService(worlds, new PermissionService(directory));
-        MinestomPlayer player = join(env, players, worlds);
+        PlayerAdapter player = join(env, players, worlds);
 
         player.setSkin(new Skin("dGV4dHVyZXM=", "c2lnbmF0dXJl"));
 
@@ -44,7 +44,7 @@ class SkinsAndTagsTest {
     void entityTagsAreASet(Env env) {
         WorldService worlds = new WorldService(directory, "main");
         PlayerService players = new PlayerService(worlds, new PermissionService(directory));
-        MinestomPlayer player = join(env, players, worlds);
+        PlayerAdapter player = join(env, players, worlds);
 
         assertTrue(player.addTag("guest"));
         assertFalse(player.addTag("guest"));
@@ -59,7 +59,7 @@ class SkinsAndTagsTest {
     void loginModeComesFromTheLogin(Env env) {
         WorldService worlds = new WorldService(directory, "main");
         PlayerService players = new PlayerService(worlds, new PermissionService(directory));
-        MinestomPlayer player = join(env, players, worlds);
+        PlayerAdapter player = join(env, players, worlds);
 
         assertEquals(LoginMode.OFFLINE, player.loginMode());
         players.rememberLoginMode(player.uuid(), LoginMode.ONLINE);

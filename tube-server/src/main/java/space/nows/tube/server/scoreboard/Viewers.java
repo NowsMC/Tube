@@ -2,7 +2,7 @@ package space.nows.tube.server.scoreboard;
 
 import net.minestom.server.entity.Player;
 import net.minestom.server.network.packet.server.SendablePacket;
-import space.nows.tube.server.player.MinestomPlayer;
+import space.nows.tube.server.player.PlayerAdapter;
 import space.nows.tube.server.player.PlayerService;
 
 import java.util.LinkedHashSet;
@@ -15,7 +15,7 @@ final class Viewers {
     private final Set<Player> players = ConcurrentHashMap.newKeySet();
 
     static Player handle(space.nows.tube.api.entity.player.Player player) {
-        return ((MinestomPlayer) player).handle();
+        return ((PlayerAdapter) player).handle();
     }
 
     boolean add(Player player) {

@@ -41,7 +41,7 @@ class SpawnEggsTest {
 
     private void join(Env env, GameMode mode) {
         WorldService worlds = new WorldService(directory, "main");
-        instance = ((space.nows.tube.server.world.MinestomWorld) worlds.defaultWorld()).instance();
+        instance = ((space.nows.tube.server.world.WorldAdapter) worlds.defaultWorld()).instance();
         instance.loadChunk(0, 0).join();
         new SpawnEggs(worlds).install(MinecraftServer.getGlobalEventHandler());
         Mobs.install(MinecraftServer.getGlobalEventHandler());

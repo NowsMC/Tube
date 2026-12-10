@@ -12,17 +12,17 @@ import space.nows.tube.server.world.WorldService;
 
 import java.util.Optional;
 
-public class MinestomMob extends MinestomLivingEntity implements Mob {
+public class MobAdapter extends LivingEntityAdapter implements Mob {
 
     protected final Creature creature;
 
-    public MinestomMob(Creature creature, WorldService worlds) {
+    public MobAdapter(Creature creature, WorldService worlds) {
         super(creature, worlds);
         this.creature = creature;
     }
 
     @Override
-    public Creature minestom() {
+    public Creature nativeEntity() {
         return creature;
     }
 
@@ -103,8 +103,8 @@ public class MinestomMob extends MinestomLivingEntity implements Mob {
     }
 
     private static net.minestom.server.entity.Entity handleOf(Entity entity) {
-        if (entity instanceof MinestomEntity wrapped) {
-            return wrapped.minestom();
+        if (entity instanceof EntityAdapter wrapped) {
+            return wrapped.nativeEntity();
         }
         throw new IllegalArgumentException("Not a Tube entity: " + entity);
     }

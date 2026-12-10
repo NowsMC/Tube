@@ -7,7 +7,7 @@ import org.slf4j.LoggerFactory;
 import space.nows.tube.api.entity.player.Player;
 import space.nows.tube.api.event.Subscription;
 import space.nows.tube.api.network.PluginChannels;
-import space.nows.tube.server.player.MinestomPlayer;
+import space.nows.tube.server.player.PlayerAdapter;
 import space.nows.tube.server.player.PlayerService;
 
 import java.nio.charset.StandardCharsets;
@@ -35,7 +35,7 @@ public final class PluginChannelService implements PluginChannels {
 
     private void received(PlayerPluginMessageEvent event) {
         String channel = normalize(event.getIdentifier());
-        MinestomPlayer player = players.wrap(event.getPlayer());
+        PlayerAdapter player = players.wrap(event.getPlayer());
         if (channel.equals(BRAND)) {
             player.setClientBrand(readBrand(event.getMessage()));
         }
@@ -64,10 +64,10 @@ public final class PluginChannelService implements PluginChannels {
 
     @Override
     public void send(Player player, String channel, byte[] data) {
-        if (!(player instanceof MinestomPlayer tube)) {
+        if (!(player instanceof PlayerAdapter tube)) {
             throw new IllegalArgumentException("Not a player of this server");
         }
-        ((net.minestom.server.entity.Player) tube.minestom()).sendPluginMessage(normalize(channel), data);
+        ((net.minestom.server.entity.Player) tube.nativeEntity()).sendPluginMessage(normalize(channel), data);
     }
 
     static String normalize(String channel) {

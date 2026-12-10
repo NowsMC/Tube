@@ -16,7 +16,7 @@ import space.nows.tube.api.world.World;
 import space.nows.tube.api.world.WorldOptions;
 import space.nows.tube.api.world.generation.ChunkBuilder;
 import space.nows.tube.server.vanilla.MojangServerJar;
-import space.nows.tube.server.world.MinestomWorld;
+import space.nows.tube.server.world.WorldAdapter;
 import space.nows.tube.server.world.WorldService;
 import space.nows.tube.server.world.generator.SpawnSearch;
 import space.nows.tube.server.world.vanilla.feature.FeatureRegistry;
@@ -177,7 +177,7 @@ class VanillaGeneratorTest {
         assertFalse(ground.isAir(), ground::toString);
         assertNotEquals("minecraft:water", ground.key());
         assertEquals("minecraft:bedrock", world.block(spawnX, -64, spawnZ).key());
-        MinestomWorld minestom = (MinestomWorld) world;
+        WorldAdapter minestom = (WorldAdapter) world;
         List.copyOf(minestom.instance().getChunks()).forEach(minestom.instance()::unloadChunk);
     }
 

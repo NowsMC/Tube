@@ -45,7 +45,7 @@ import space.nows.tube.api.event.player.PlayerSprintEvent;
 import space.nows.tube.api.event.server.CommandDispatchEvent;
 import space.nows.tube.api.inventory.ClickType;
 import space.nows.tube.server.inventory.ItemMapper;
-import space.nows.tube.server.inventory.MinestomInventory;
+import space.nows.tube.server.inventory.InventoryAdapter;
 import space.nows.tube.server.player.PlayerService;
 import space.nows.tube.server.world.BlockMapper;
 import space.nows.tube.server.world.WorldService;
@@ -174,7 +174,7 @@ public final class EventBridge {
         });
 
         node.addListener(net.minestom.server.event.inventory.InventoryOpenEvent.class, event -> {
-            var posted = bus.post(new InventoryOpenEvent(players.wrap(event.getPlayer()), new MinestomInventory(event.getInventory())));
+            var posted = bus.post(new InventoryOpenEvent(players.wrap(event.getPlayer()), new InventoryAdapter(event.getInventory())));
             if (posted.isCancelled()) {
                 event.setCancelled(true);
             }
@@ -235,7 +235,7 @@ public final class EventBridge {
         node.addListener(InventoryPreClickEvent.class, event -> {
             Click click = event.getClick();
             var player = players.wrap(event.getPlayer());
-            var inventory = new MinestomInventory(event.getInventory());
+            var inventory = new InventoryAdapter(event.getInventory());
             Cancellable posted = switch (click) {
                 case Click.LeftDrag drag -> bus.post(new InventoryDragEvent(player, inventory, drag.slots(), false));
                 case Click.RightDrag drag -> bus.post(new InventoryDragEvent(player, inventory, drag.slots(), true));
@@ -249,7 +249,7 @@ public final class EventBridge {
         });
 
         node.addListener(net.minestom.server.event.inventory.InventoryCloseEvent.class, event ->
-                bus.post(new InventoryCloseEvent(players.wrap(event.getPlayer()), new MinestomInventory(event.getInventory()))));
+                bus.post(new InventoryCloseEvent(players.wrap(event.getPlayer()), new InventoryAdapter(event.getInventory()))));
 
         node.addListener(net.minestom.server.event.entity.EntityDamageEvent.class, event -> {
             var damage = event.getDamage();

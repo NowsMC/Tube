@@ -12,7 +12,7 @@ import net.minestom.server.tag.Tag;
 import net.minestom.server.timer.TaskSchedule;
 import space.nows.tube.api.world.Environment;
 import space.nows.tube.api.world.WorldOptions;
-import space.nows.tube.server.world.MinestomWorld;
+import space.nows.tube.server.world.WorldAdapter;
 import space.nows.tube.server.world.WorldService;
 
 import java.util.concurrent.CompletableFuture;
@@ -151,12 +151,12 @@ public final class NetherPortals {
     }
 
     private void travel(Player player) {
-        MinestomWorld from = worlds.of(player.getInstance());
-        MinestomWorld defaultWorld = (MinestomWorld) worlds.defaultWorld();
+        WorldAdapter from = worlds.of(player.getInstance());
+        WorldAdapter defaultWorld = (WorldAdapter) worlds.defaultWorld();
         boolean toNether = from.options().environment() != Environment.NETHER;
-        MinestomWorld to;
+        WorldAdapter to;
         if (toNether) {
-            to = (MinestomWorld) worlds.create(defaultWorld.name() + "_nether",
+            to = (WorldAdapter) worlds.create(defaultWorld.name() + "_nether",
                     new WorldOptions(WorldOptions.NETHER, defaultWorld.options().seed(), Environment.NETHER));
         } else {
             to = defaultWorld;

@@ -5,17 +5,17 @@ import space.nows.tube.api.inventory.ItemStack;
 import space.nows.tube.server.inventory.ItemMapper;
 import space.nows.tube.server.world.WorldService;
 
-public final class MinestomItemEntity extends MinestomEntity implements ItemEntity {
+public final class ItemEntityAdapter extends EntityAdapter implements ItemEntity {
 
     private final net.minestom.server.entity.ItemEntity item;
 
-    public MinestomItemEntity(net.minestom.server.entity.ItemEntity handle, WorldService worlds) {
+    public ItemEntityAdapter(net.minestom.server.entity.ItemEntity handle, WorldService worlds) {
         super(handle, worlds);
         this.item = handle;
     }
 
     @Override
-    public net.minestom.server.entity.ItemEntity minestom() {
+    public net.minestom.server.entity.ItemEntity nativeEntity() {
         return item;
     }
 

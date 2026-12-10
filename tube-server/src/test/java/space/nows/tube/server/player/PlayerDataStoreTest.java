@@ -19,7 +19,7 @@ import net.minestom.testing.Env;
 import net.minestom.testing.EnvTest;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-import space.nows.tube.server.world.MinestomWorld;
+import space.nows.tube.server.world.WorldAdapter;
 import space.nows.tube.server.world.WorldService;
 
 import java.io.IOException;
@@ -36,7 +36,7 @@ class PlayerDataStoreTest {
     Path directory;
 
     private Player join(Env env, WorldService worlds, String world) {
-        var instance = ((MinestomWorld) worlds.load(world)).instance();
+        var instance = ((WorldAdapter) worlds.load(world)).instance();
         return env.createConnection(new GameProfile(ALICE, "Alice")).connect(instance, new Pos(0, 42, 0));
     }
 

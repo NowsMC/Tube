@@ -29,7 +29,7 @@ class WorldServiceTest {
     @Test
     void persistsBlocksAcrossLoads() {
         WorldService first = new WorldService(directory, "main");
-        MinestomWorld world = (MinestomWorld) first.defaultWorld();
+        WorldAdapter world = (WorldAdapter) first.defaultWorld();
         world.instance().loadChunk(0, 0).join();
         world.instance().setBlock(new Vec(1, 60, 1), Block.DIAMOND_BLOCK);
         first.saveAll();
@@ -37,20 +37,20 @@ class WorldServiceTest {
         release(world);
 
         WorldService second = new WorldService(directory, "main");
-        MinestomWorld reloaded = (MinestomWorld) second.defaultWorld();
+        WorldAdapter reloaded = (WorldAdapter) second.defaultWorld();
         reloaded.instance().loadChunk(0, 0).join();
         assertEquals(Block.DIAMOND_BLOCK, reloaded.instance().getBlock(new Vec(1, 60, 1)));
         release(reloaded);
     }
 
-    private static void release(MinestomWorld world) {
+    private static void release(WorldAdapter world) {
         List.copyOf(world.instance().getChunks()).forEach(world.instance()::unloadChunk);
     }
 
     @Test
     void blocksCanBeReadAndWrittenThroughTheApi() {
         WorldService service = new WorldService(directory, "main");
-        MinestomWorld world = (MinestomWorld) service.defaultWorld();
+        WorldAdapter world = (WorldAdapter) service.defaultWorld();
 
         world.setBlock(2, 60, 2, space.nows.tube.api.world.Block.of("stone"));
         assertEquals("minecraft:stone", world.block(2, 60, 2).key());

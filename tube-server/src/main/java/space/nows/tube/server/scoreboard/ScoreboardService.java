@@ -45,7 +45,7 @@ public final class ScoreboardService implements Scoreboards {
 
     @Override
     public Sidebar createSidebar(Component title) {
-        return new MinestomSidebar(title, players);
+        return new SidebarAdapter(title, players);
     }
 
     @Override

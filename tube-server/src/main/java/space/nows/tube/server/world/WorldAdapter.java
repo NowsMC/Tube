@@ -27,7 +27,7 @@ import java.nio.file.Path;
 import java.util.Collection;
 import java.util.Optional;
 
-public final class MinestomWorld implements World {
+public final class WorldAdapter implements World {
 
     private static final double BOUNDING_BOX_MARGIN = 4;
 
@@ -37,7 +37,7 @@ public final class MinestomWorld implements World {
     private final WorldOptions options;
     private final WorldService owner;
 
-    MinestomWorld(String name, InstanceContainer instance, double[] spawn, WorldOptions options, WorldService owner) {
+    WorldAdapter(String name, InstanceContainer instance, double[] spawn, WorldOptions options, WorldService owner) {
         this.options = options;
         this.name = name;
         this.instance = instance;

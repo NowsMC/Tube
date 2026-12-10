@@ -19,7 +19,7 @@ import net.minestom.server.timer.TaskSchedule;
 import space.nows.tube.api.world.Environment;
 import space.nows.tube.api.world.Location;
 import space.nows.tube.server.player.RespawnPoint;
-import space.nows.tube.server.world.MinestomWorld;
+import space.nows.tube.server.world.WorldAdapter;
 import space.nows.tube.server.world.WorldService;
 
 import java.util.Set;
@@ -71,7 +71,7 @@ final class Beds {
         }
         event.setBlockingItemUse(true);
         Instance instance = event.getInstance();
-        MinestomWorld world = worlds.of(instance);
+        WorldAdapter world = worlds.of(instance);
         Point head = event.getBlockPosition();
         if ("foot".equals(block.getProperty("part"))) {
             head = switch (block.getProperty("facing")) {

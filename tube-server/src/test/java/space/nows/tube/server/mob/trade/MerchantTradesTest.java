@@ -19,9 +19,9 @@ import space.nows.tube.server.access.PermissionService;
 import space.nows.tube.server.event.DefaultEventBus;
 import space.nows.tube.server.mob.Creature;
 import space.nows.tube.server.mob.CreatureKinds;
-import space.nows.tube.server.player.MinestomPlayer;
+import space.nows.tube.server.player.PlayerAdapter;
 import space.nows.tube.server.player.PlayerService;
-import space.nows.tube.server.world.MinestomWorld;
+import space.nows.tube.server.world.WorldAdapter;
 import space.nows.tube.server.world.WorldService;
 
 import java.nio.file.Path;
@@ -118,21 +118,21 @@ class MerchantTradesTest {
         DefaultEventBus events = new DefaultEventBus();
         WorldService worlds = new WorldService(directory, "main");
         PlayerService players = new PlayerService(worlds, new PermissionService(directory));
-        MinestomPlayer player = players.wrap(env.createPlayer(((MinestomWorld) worlds.defaultWorld()).instance(), new Pos(0, 42, 0)));
+        PlayerAdapter player = players.wrap(env.createPlayer(((WorldAdapter) worlds.defaultWorld()).instance(), new Pos(0, 42, 0)));
         MerchantTrades trades = new MerchantTrades(events, worlds);
         trades.install(MinecraftServer.getGlobalEventHandler());
         Creature creature = new Creature(CreatureKinds.of(EntityType.VILLAGER).orElseThrow());
-        CreatureKinds.spawn(creature, ((MinestomWorld) worlds.defaultWorld()).instance(), new Pos(2, 42, 0)).join();
+        CreatureKinds.spawn(creature, ((WorldAdapter) worlds.defaultWorld()).instance(), new Pos(2, 42, 0)).join();
         var merchant = (space.nows.tube.api.entity.mob.Villager) worlds.wrap(creature);
         merchant.setProfession(VillagerProfession.FARMER);
         return new Fixture(events, player, merchant);
     }
 
-    private static net.minestom.server.item.ItemStack cursor(MinestomPlayer player) {
+    private static net.minestom.server.item.ItemStack cursor(PlayerAdapter player) {
         return ((Inventory) player.handle().getOpenInventory()).getCursorItem(player.handle());
     }
 
-    private record Fixture(DefaultEventBus events, MinestomPlayer player,
+    private record Fixture(DefaultEventBus events, PlayerAdapter player,
                           space.nows.tube.api.entity.mob.Villager merchant) {
     }
 }

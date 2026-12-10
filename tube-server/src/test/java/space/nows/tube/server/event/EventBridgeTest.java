@@ -24,7 +24,7 @@ import space.nows.tube.api.event.player.PlayerQuitEvent;
 import space.nows.tube.api.world.Block;
 import space.nows.tube.server.access.PermissionService;
 import space.nows.tube.server.player.PlayerService;
-import space.nows.tube.server.world.MinestomWorld;
+import space.nows.tube.server.world.WorldAdapter;
 import space.nows.tube.server.world.WorldService;
 
 import java.nio.file.Path;
@@ -50,7 +50,7 @@ class EventBridgeTest {
     }
 
     private net.minestom.server.instance.Instance instance() {
-        return ((MinestomWorld) worlds.defaultWorld()).instance();
+        return ((WorldAdapter) worlds.defaultWorld()).instance();
     }
 
     @Test

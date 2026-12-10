@@ -45,7 +45,7 @@ public final class ItemDrops {
         var eyes = player.getPosition().add(0, player.getEyeHeight() - 0.3, 0);
         entity.setVelocity(eyes.direction().mul(THROW_SPEED).add(new Vec(0, THROW_LIFT, 0)));
         entity.setInstance(player.getInstance(), eyes);
-        var posted = events.post(new PlayerDropItemEvent(players.wrap(player), new MinestomItemEntity(entity, worlds)));
+        var posted = events.post(new PlayerDropItemEvent(players.wrap(player), new ItemEntityAdapter(entity, worlds)));
         if (posted.isCancelled()) {
             entity.remove();
             event.setCancelled(true);
@@ -54,7 +54,7 @@ public final class ItemDrops {
 
     private void pickup(PickupItemEvent event) {
         var picker = (LivingEntity) worlds.wrap(event.getLivingEntity());
-        var posted = events.post(new EntityPickupItemEvent(picker, new MinestomItemEntity(event.getItemEntity(), worlds)));
+        var posted = events.post(new EntityPickupItemEvent(picker, new ItemEntityAdapter(event.getItemEntity(), worlds)));
         if (posted.isCancelled()) {
             event.setCancelled(true);
             return;

@@ -18,9 +18,9 @@ import space.nows.tube.server.access.PermissionService;
 import space.nows.tube.server.access.Profiles;
 import space.nows.tube.server.access.UserCache;
 import space.nows.tube.server.command.support.Targets;
-import space.nows.tube.server.player.MinestomPlayer;
+import space.nows.tube.server.player.PlayerAdapter;
 import space.nows.tube.server.player.PlayerService;
-import space.nows.tube.server.world.MinestomWorld;
+import space.nows.tube.server.world.WorldAdapter;
 import space.nows.tube.server.world.WorldService;
 
 import java.lang.reflect.Proxy;
@@ -87,9 +87,9 @@ class AccessCommandSemanticsTest {
     void consoleCanBanAllOnlinePlayersWithASelector(Env env) {
         WorldService worlds = new WorldService(directory, "main");
         PlayerService players = new PlayerService(worlds, new PermissionService(directory));
-        MinestomWorld world = (MinestomWorld) worlds.defaultWorld();
-        MinestomPlayer first = players.wrap(env.createPlayer(world.instance(), new Pos(0, 40, 0)));
-        MinestomPlayer second = players.wrap(env.createPlayer(world.instance(), new Pos(2, 40, 0)));
+        WorldAdapter world = (WorldAdapter) worlds.defaultWorld();
+        PlayerAdapter first = players.wrap(env.createPlayer(world.instance(), new Pos(0, 40, 0)));
+        PlayerAdapter second = players.wrap(env.createPlayer(world.instance(), new Pos(2, 40, 0)));
         Server server = (Server) Proxy.newProxyInstance(Server.class.getClassLoader(), new Class<?>[]{Server.class},
                 (proxy, method, args) -> switch (method.getName()) {
                     case "players" -> List.copyOf(players.online());

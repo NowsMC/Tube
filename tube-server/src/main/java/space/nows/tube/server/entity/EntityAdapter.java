@@ -16,19 +16,19 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
-public class MinestomEntity implements Entity {
+public class EntityAdapter implements Entity {
 
     private static final Tag<List<String>> TAGS = Tag.String("tube:tags").list().defaultValue(List.of());
 
     protected final net.minestom.server.entity.Entity handle;
     protected final WorldService worlds;
 
-    public MinestomEntity(net.minestom.server.entity.Entity handle, WorldService worlds) {
+    public EntityAdapter(net.minestom.server.entity.Entity handle, WorldService worlds) {
         this.handle = handle;
         this.worlds = worlds;
     }
 
-    public net.minestom.server.entity.Entity minestom() {
+    public net.minestom.server.entity.Entity nativeEntity() {
         return handle;
     }
 
@@ -146,7 +146,7 @@ public class MinestomEntity implements Entity {
 
     @Override
     public boolean equals(Object other) {
-        return other instanceof MinestomEntity entity && entity.handle == handle;
+        return other instanceof EntityAdapter entity && entity.handle == handle;
     }
 
     @Override

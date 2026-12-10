@@ -7,9 +7,9 @@ import space.nows.tube.api.entity.mob.VillagerType;
 import space.nows.tube.server.mob.Creature;
 import space.nows.tube.server.world.WorldService;
 
-public final class MinestomVillager extends MinestomMerchant implements Villager {
+public final class VillagerAdapter extends MerchantAdapter implements Villager {
 
-    public MinestomVillager(Creature creature, WorldService worlds) {
+    public VillagerAdapter(Creature creature, WorldService worlds) {
         super(creature, worlds);
     }
 
