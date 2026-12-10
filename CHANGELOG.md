@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Mobs
+
+- Villagers follow a daily routine: they seek matching workstations during work hours, gather at bells in the afternoon and return to beds at night. Unemployed villagers adopt the profession of a nearby workstation.
+
 ### Dependencies
 
 - The `space.nows:tube` Maven artifact now publishes Tube's dependencies so plugin projects inherit them instead of declaring them again. ([`16a3f5c`](https://github.com/NowsMC/Tube/commit/16a3f5cde593dad118f4d7a524ff5874e7e20451), [`653746f`](https://github.com/NowsMC/Tube/commit/653746f6124e7c285ea0f92c7fb3035829b2430d))
