@@ -30,6 +30,7 @@ public final class PluginDescriptionFile {
     private List<String> depend = List.of();
     private List<String> softDepend = List.of();
     private List<String> loadBefore = List.of();
+    private List<String> provides = List.of();
     private Map<String, Map<String, Object>> commands = Map.of();
     private List<Permission> permissions = List.of();
     private PermissionDefault defaultPermission = PermissionDefault.OP;
@@ -84,6 +85,7 @@ public final class PluginDescriptionFile {
         depend = strings(map.get("depend"));
         softDepend = strings(map.get("softdepend"));
         loadBefore = strings(map.get("loadbefore"));
+        provides = strings(map.get("provides"));
 
         Map<String, Map<String, Object>> parsedCommands = new LinkedHashMap<>();
         if (map.get("commands") instanceof Map<?, ?> declared) {
@@ -197,6 +199,10 @@ public final class PluginDescriptionFile {
 
     public List<String> getLoadBefore() {
         return loadBefore;
+    }
+
+    public List<String> getProvides() {
+        return provides;
     }
 
     public Map<String, Map<String, Object>> getCommands() {

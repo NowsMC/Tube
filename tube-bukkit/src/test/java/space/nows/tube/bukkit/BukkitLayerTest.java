@@ -172,6 +172,7 @@ class BukkitLayerTest {
             version: 1.2.3
             main: demo.Demo
             api-version: '1.13'
+            provides: [DemoAlias]
             commands:
               demo:
                 description: demo command
@@ -212,6 +213,10 @@ class BukkitLayerTest {
         assertEquals(1, runtime.pluginManager().getPlugins().length);
         assertTrue(runtime.pluginManager().getPlugin("Demo").isEnabled());
         assertEquals("1.2.3", runtime.pluginManager().getPlugin("Demo").getDescription().getVersion());
+        assertEquals(List.of("DemoAlias"), runtime.pluginManager().getPlugin("Demo").getDescription().getProvides());
+        assertEquals(List.of(new space.nows.tube.api.plugin.PluginStatus("Demo", "1.2.3",
+                space.nows.tube.api.plugin.PluginStatus.Api.BUKKIT, true, List.of("DemoAlias"))),
+                stub.server.pluginStatuses());
     }
 
     @Test
@@ -460,6 +465,7 @@ class BukkitLayerTest {
 
         assertEquals("disable", log().getLast());
         assertTrue(stub.commands.names().isEmpty());
+        assertTrue(stub.server.pluginStatuses().isEmpty());
     }
 
     @SuppressWarnings("unused")

@@ -161,6 +161,7 @@ public final class BukkitRuntime {
         enablePlugins(PluginLoadOrder.STARTUP);
         enablePlugins(PluginLoadOrder.POSTWORLD);
         new EventBridge(this).install(tube.events(), subscriptions);
+        tube.registerPluginStatusProvider(pluginManager);
     }
 
     private void enablePlugins(PluginLoadOrder order) {
@@ -181,6 +182,7 @@ public final class BukkitRuntime {
     void shutdown() {
         subscriptions.forEach(Subscription::cancel);
         subscriptions.clear();
+        tube.unregisterPluginStatusProvider(pluginManager);
         pluginManager.disablePlugins();
         scheduler.shutdown();
         commands.unregisterAll();

@@ -12,6 +12,7 @@ import space.nows.tube.api.event.EventBus;
 import space.nows.tube.api.event.EventPriority;
 import space.nows.tube.api.event.Subscription;
 import space.nows.tube.api.permission.PermissionManager;
+import space.nows.tube.api.plugin.PluginStatusProvider;
 import space.nows.tube.api.scheduler.ScheduledTask;
 import space.nows.tube.api.scheduler.Scheduler;
 import space.nows.tube.api.world.Location;
@@ -142,6 +143,7 @@ final class StubServer {
     final Set<UUID> ops = new HashSet<>();
     final java.util.Map<String, space.nows.tube.api.network.PluginChannels.ChannelHandler> channelHandlers = new java.util.HashMap<>();
     final List<String> sentMessages = new ArrayList<>();
+    final List<PluginStatusProvider> pluginStatusProviders = new ArrayList<>();
     final Server server;
 
     StubServer() {
@@ -202,6 +204,15 @@ final class StubServer {
             case "permissions" -> permissions;
             case "worlds" -> worlds;
             case "players" -> List.copyOf(players);
+            case "pluginStatuses" -> pluginStatusProviders.stream().flatMap(provider -> provider.pluginStatuses().stream()).toList();
+            case "registerPluginStatusProvider" -> {
+                pluginStatusProviders.add((PluginStatusProvider) args[0]);
+                yield null;
+            }
+            case "unregisterPluginStatusProvider" -> {
+                pluginStatusProviders.remove(args[0]);
+                yield null;
+            }
             case "broadcast" -> {
                 broadcasts.add(String.valueOf(args[0]));
                 yield null;

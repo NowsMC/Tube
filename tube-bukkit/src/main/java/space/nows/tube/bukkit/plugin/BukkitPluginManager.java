@@ -20,6 +20,8 @@ import org.bukkit.plugin.SimplePluginManager;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.plugin.java.PluginClassLoader;
 import space.nows.tube.bukkit.BukkitRuntime;
+import space.nows.tube.api.plugin.PluginStatus;
+import space.nows.tube.api.plugin.PluginStatusProvider;
 
 import java.io.File;
 import java.io.IOException;
@@ -31,6 +33,7 @@ import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -42,7 +45,7 @@ import java.util.Set;
 import java.util.jar.JarFile;
 import java.util.logging.Level;
 
-public final class BukkitPluginManager extends SimplePluginManager {
+public final class BukkitPluginManager extends SimplePluginManager implements PluginStatusProvider {
 
     private final BukkitRuntime runtime;
     private final List<Plugin> plugins = new ArrayList<>();
@@ -196,6 +199,15 @@ public final class BukkitPluginManager extends SimplePluginManager {
     @Override
     public synchronized Plugin[] getPlugins() {
         return plugins.toArray(new Plugin[0]);
+    }
+
+    @Override
+    public synchronized Collection<PluginStatus> pluginStatuses() {
+        return plugins.stream().map(plugin -> {
+            PluginDescriptionFile description = plugin.getDescription();
+            return new PluginStatus(description.getName(), description.getVersion(), PluginStatus.Api.BUKKIT,
+                    plugin.isEnabled(), description.getProvides());
+        }).toList();
     }
 
     @Override

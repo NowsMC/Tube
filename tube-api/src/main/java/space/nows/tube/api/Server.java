@@ -11,6 +11,8 @@ import space.nows.tube.api.inventory.Inventory;
 import space.nows.tube.api.network.Network;
 import space.nows.tube.api.permission.PermissionManager;
 import space.nows.tube.api.plugin.PluginDescriptor;
+import space.nows.tube.api.plugin.PluginStatus;
+import space.nows.tube.api.plugin.PluginStatusProvider;
 import space.nows.tube.api.registry.Registries;
 import space.nows.tube.api.scheduler.Scheduler;
 import space.nows.tube.api.world.Difficulty;
@@ -61,6 +63,12 @@ public interface Server {
     Collection<Player> players();
 
     Collection<PluginDescriptor> plugins();
+
+    Collection<PluginStatus> pluginStatuses();
+
+    void registerPluginStatusProvider(PluginStatusProvider provider);
+
+    void unregisterPluginStatusProvider(PluginStatusProvider provider);
 
     Difficulty difficulty();
 

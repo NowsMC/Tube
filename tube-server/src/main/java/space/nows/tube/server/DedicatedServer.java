@@ -19,8 +19,11 @@ import space.nows.tube.api.entity.player.Player;
 import space.nows.tube.api.event.EventBus;
 import space.nows.tube.api.inventory.Inventory;
 import space.nows.tube.api.network.Network;
+import space.nows.tube.api.permission.PermissionDefault;
 import space.nows.tube.api.permission.PermissionManager;
 import space.nows.tube.api.plugin.PluginDescriptor;
+import space.nows.tube.api.plugin.PluginStatus;
+import space.nows.tube.api.plugin.PluginStatusProvider;
 import space.nows.tube.api.registry.Registries;
 import space.nows.tube.api.scheduler.Scheduler;
 import space.nows.tube.api.world.WorldManager;
@@ -73,9 +76,12 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Properties;
+import java.util.Set;
 import java.util.ServiceLoader;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 public final class DedicatedServer implements Server {
@@ -89,6 +95,7 @@ public final class DedicatedServer implements Server {
     private final String version = readVersion();
     private final AtomicBoolean stopped = new AtomicBoolean();
     private final List<ServerExtension> extensions = new ArrayList<>();
+    private final Set<PluginStatusProvider> pluginStatusProviders = ConcurrentHashMap.newKeySet();
 
     private ServerSettings settings;
     private PermissionService permissions;
@@ -232,6 +239,25 @@ public final class DedicatedServer implements Server {
     }
 
     @Override
+    public Collection<PluginStatus> pluginStatuses() {
+        List<PluginStatus> statuses = new ArrayList<>();
+        plugins.descriptors().forEach(plugin -> statuses.add(new PluginStatus(
+                plugin.name(), plugin.version(), PluginStatus.Api.TUBE, true, List.of())));
+        pluginStatusProviders.forEach(provider -> statuses.addAll(provider.pluginStatuses()));
+        return List.copyOf(statuses);
+    }
+
+    @Override
+    public void registerPluginStatusProvider(PluginStatusProvider provider) {
+        pluginStatusProviders.add(Objects.requireNonNull(provider, "provider"));
+    }
+
+    @Override
+    public void unregisterPluginStatusProvider(PluginStatusProvider provider) {
+        pluginStatusProviders.remove(Objects.requireNonNull(provider, "provider"));
+    }
+
+    @Override
     public space.nows.tube.api.world.Difficulty difficulty() {
         return space.nows.tube.api.world.Difficulty.valueOf(MinecraftServer.getDifficulty().name());
     }
@@ -326,6 +352,7 @@ public final class DedicatedServer implements Server {
         MinecraftServer.setDifficulty(Difficulty.valueOf(settings.gameplay().difficulty().name()));
 
         permissions = new PermissionService(directory);
+        permissions.define("bukkit.command.plugins", PermissionDefault.TRUE, Map.of());
         UserCache userCache = new UserCache(directory);
         Whitelist whitelist = new Whitelist(directory, settings.access().whitelist());
         BanList bans = new BanList(directory);
