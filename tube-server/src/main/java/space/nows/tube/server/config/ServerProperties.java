@@ -46,6 +46,7 @@ public final class ServerProperties {
         defaults.put("gamemode", "survival");
         defaults.put("difficulty", "easy");
         defaults.put("hardcore", "false");
+        defaults.put("trade-rebalance", "false");
         defaults.put("force-gamemode", "false");
         defaults.put("white-list", "false");
         defaults.put("enforce-whitelist", "false");
@@ -158,7 +159,8 @@ public final class ServerProperties {
                         bool("force-gamemode"),
                         difficulty(),
                         bool("hardcore"),
-                        integer("player-idle-timeout", 0, Integer.MAX_VALUE)),
+                        integer("player-idle-timeout", 0, Integer.MAX_VALUE),
+                        bool("trade-rebalance")),
                 new ServerSettings.Access(
                         bool("white-list"),
                         bool("enforce-whitelist")),

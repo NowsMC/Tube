@@ -59,7 +59,7 @@ class LoginHandlerTest {
                 new ServerSettings.Network(-1, 0, false),
                 new ServerSettings.Status("Test", true, false),
                 new ServerSettings.Level("main", "flat", "0", 10, 0, 60),
-                new ServerSettings.Gameplay(GameMode.SURVIVAL, false, ServerSettings.Difficulty.NORMAL, false, 0),
+                new ServerSettings.Gameplay(GameMode.SURVIVAL, false, ServerSettings.Difficulty.NORMAL, false, 0, false),
                 new ServerSettings.Access(true, true),
                 new ServerSettings.Rcon(false, 25575, "", false),
                 new ServerSettings.Query(false, 25565),

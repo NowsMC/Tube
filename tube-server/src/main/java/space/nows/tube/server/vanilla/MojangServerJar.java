@@ -32,6 +32,9 @@ public final class MojangServerJar {
 
     public static final String RECIPES = "recipes";
     public static final String WORLDGEN = "worldgen";
+    public static final String VILLAGER_TRADES = "villager-trades";
+    public static final String ENCHANTMENT_TAGS = "enchantment-tags";
+    public static final String TRADE_REBALANCE = "trade-rebalance";
 
     private static final Logger LOGGER = LoggerFactory.getLogger("tube");
     private static final String MANIFEST = "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json";
@@ -46,6 +49,9 @@ public final class MojangServerJar {
         Map<String, String> folders = new LinkedHashMap<>();
         folders.put(RECIPES, "data/minecraft/recipe/");
         folders.put(WORLDGEN, "data/minecraft/worldgen/");
+        folders.put(VILLAGER_TRADES, "data/minecraft/villager_trade/");
+        folders.put(ENCHANTMENT_TAGS, "data/minecraft/tags/enchantment/");
+        folders.put(TRADE_REBALANCE, "data/minecraft/datapacks/trade_rebalance/");
         return folders;
     }
 
@@ -67,7 +73,7 @@ public final class MojangServerJar {
     }
 
     private static void download(Path cache, String version) throws IOException, InterruptedException {
-        LOGGER.info("Downloading the Minecraft {} server jar from Mojang to read its recipes and world generation data", version);
+        LOGGER.info("Downloading the Minecraft {} server jar from Mojang to read its data", version);
         HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(15)).followRedirects(HttpClient.Redirect.NORMAL).build();
         JsonObject manifest = json(http, MANIFEST);
         String versionUrl = null;
@@ -101,7 +107,7 @@ public final class MojangServerJar {
                 Path partial = Files.createTempFile(cache, folder.getKey() + "-" + version, ".zip");
                 extract(jar, version, folder.getValue(), partial);
                 Files.move(partial, target, StandardCopyOption.REPLACE_EXISTING);
-                LOGGER.info("Saved the Minecraft {} {} to {}", version, folder.getKey().equals(RECIPES) ? "recipes" : "world generation data", target);
+                LOGGER.info("Saved the Minecraft {} {} data to {}", version, folder.getKey(), target);
             }
         } finally {
             Files.deleteIfExists(jar);

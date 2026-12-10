@@ -28,6 +28,7 @@ class ServerPropertiesTest {
         assertEquals("0.0.0.0", settings.connection().bindAddress());
         assertEquals("world", settings.level().name());
         assertEquals(GameMode.SURVIVAL, settings.gameplay().gamemode());
+        assertFalse(settings.gameplay().tradeRebalance());
         assertEquals(20, settings.connection().maxPlayers());
         String content = Files.readString(file);
         assertTrue(content.contains("server-port=25565"));
@@ -97,11 +98,20 @@ class ServerPropertiesTest {
         assertEquals(10, settings.connection().maxPlayers());
         assertEquals("minecraft:normal", settings.level().type());
         assertTrue(settings.gameplay().hardcore());
+        assertFalse(settings.gameplay().tradeRebalance());
         assertTrue(settings.status().hideOnlinePlayers());
         assertTrue(settings.access().whitelist());
         assertTrue(settings.access().enforceWhitelist());
         assertEquals(0, settings.level().spawnProtection());
         assertEquals(6, settings.level().viewDistance());
+    }
+
+    @Test
+    void enablesTradeRebalanceOnlyWhenConfigured() throws IOException {
+        Path file = directory.resolve("server.properties");
+        Files.writeString(file, "trade-rebalance=true\n");
+
+        assertTrue(ServerProperties.load(file).gameplay().tradeRebalance());
     }
 
     @Test

@@ -30,7 +30,8 @@ public record ServerSettings(
     public record Level(String name, String type, String seed, int viewDistance, int spawnProtection, int autosaveSeconds) {
     }
 
-    public record Gameplay(GameMode gamemode, boolean forceGamemode, Difficulty difficulty, boolean hardcore, int playerIdleTimeout) {
+    public record Gameplay(GameMode gamemode, boolean forceGamemode, Difficulty difficulty, boolean hardcore,
+                           int playerIdleTimeout, boolean tradeRebalance) {
     }
 
     public record Access(boolean whitelist, boolean enforceWhitelist) {

@@ -41,10 +41,16 @@ public final class MerchantTrades {
 
     private final EventBus events;
     private final WorldService worlds;
+    private final TradeRebalanceCatalog rebalancedTrades;
 
     public MerchantTrades(EventBus events, WorldService worlds) {
+        this(events, worlds, null);
+    }
+
+    public MerchantTrades(EventBus events, WorldService worlds, TradeRebalanceCatalog rebalancedTrades) {
         this.events = events;
         this.worlds = worlds;
+        this.rebalancedTrades = rebalancedTrades;
         worlds.attachMerchantTrades(this);
     }
 
@@ -411,7 +417,8 @@ public final class MerchantTrades {
             space.nows.tube.api.entity.mob.VillagerProfession profession =
                     space.nows.tube.api.entity.mob.VillagerProfession.fromKey(professionKey)
                             .orElseThrow(() -> new IllegalStateException("Unsupported villager profession: " + professionKey));
-            offers = TradeCatalog.villager(profession, merchant.random());
+            String variant = meta.getVillagerData().type().key().value();
+            offers = TradeCatalog.villager(profession, variant, merchant.random(), rebalancedTrades);
         } else {
             offers = List.of();
         }

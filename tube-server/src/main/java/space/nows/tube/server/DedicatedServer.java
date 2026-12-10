@@ -355,7 +355,8 @@ public final class DedicatedServer implements Server {
         EventBridge bridge = new EventBridge(events, players, worlds);
         bridge.install(handler);
         new ItemDrops(events, players, worlds).install(handler);
-        SurvivalRules survival = new SurvivalRules(directory.resolve("cache"), minecraftVersion(), worlds, events, Math.min(6, settings.level().viewDistance()));
+        SurvivalRules survival = new SurvivalRules(directory.resolve("cache"), minecraftVersion(), worlds, events,
+                Math.min(6, settings.level().viewDistance()), settings.gameplay().tradeRebalance());
         survival.install(handler);
         bridge.setDeathDrops(survival.deathDrops());
         new SpawnProtection(settings.level().spawnProtection(), worlds, permissions).install(events);

@@ -114,6 +114,12 @@ final class TradeCatalog {
         return List.copyOf(offers);
     }
 
+    static List<TradeOffer> villager(VillagerProfession profession, String variant, RandomGenerator random,
+                                     TradeRebalanceCatalog rebalanced) {
+        return rebalanced != null && rebalanced.supports(profession)
+                ? rebalanced.villager(profession, variant, random) : villager(profession, random);
+    }
+
     static List<TradeOffer> wanderingTrader(RandomGenerator random) {
         List<TradeOffer> offers = new ArrayList<>(6);
         java.util.Set<Integer> chosen = new java.util.HashSet<>();

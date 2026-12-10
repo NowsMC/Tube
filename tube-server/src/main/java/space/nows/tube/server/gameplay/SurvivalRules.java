@@ -20,6 +20,7 @@ import space.nows.tube.server.gameplay.physics.NetherPortals;
 import space.nows.tube.server.gameplay.throwing.Throwing;
 import space.nows.tube.server.inventory.ItemMapper;
 import space.nows.tube.server.mob.Mobs;
+import space.nows.tube.server.mob.trade.TradeRebalanceCatalog;
 import space.nows.tube.server.mob.trade.MerchantTrades;
 import space.nows.tube.server.world.WorldService;
 
@@ -32,14 +33,17 @@ public final class SurvivalRules {
     private final WorldService worlds;
     private final EventBus events;
     private final int simulationDistance;
+    private final boolean tradeRebalance;
     private volatile RecipeBook recipes = RecipeBook.EMPTY;
 
-    public SurvivalRules(Path cache, String minecraftVersion, WorldService worlds, EventBus events, int simulationDistance) {
+    public SurvivalRules(Path cache, String minecraftVersion, WorldService worlds, EventBus events, int simulationDistance,
+                         boolean tradeRebalance) {
         this.cache = cache;
         this.minecraftVersion = minecraftVersion;
         this.worlds = worlds;
         this.events = events;
         this.simulationDistance = simulationDistance;
+        this.tradeRebalance = tradeRebalance;
     }
 
     public RecipeBook recipes() {
@@ -66,7 +70,9 @@ public final class SurvivalRules {
         new SpawnEggs(worlds).install(handler);
         Fishing.install(handler);
         Mobs.install(handler);
-        new MerchantTrades(events, worlds).install(handler);
+        TradeRebalanceCatalog tradeCatalog = tradeRebalance
+                ? TradeRebalanceCatalog.load(cache, minecraftVersion) : null;
+        new MerchantTrades(events, worlds, tradeCatalog).install(handler);
         Hazards.install();
         NetherPortals portals = new NetherPortals(worlds);
         portals.install();
