@@ -1,12 +1,5 @@
 # Changelog
 
-## Unreleased
-
-### Commands
-
-- `/title` controls title text, subtitles, timing, action bars, clearing and resetting. `/team` manages scoreboard teams, their settings and membership; moving an entry between teams removes it from its previous team. ([`874d0d5`](https://github.com/NowsMC/Tube/commit/874d0d5))
-- `randomTickSpeed` is an integer game rule exposed by the world API, persisted per world and used by block random ticks. The Bukkit world adapter reads and writes it through the game-rule value methods. ([`5465b93`](https://github.com/NowsMC/Tube/commit/5465b93))
-
 ## 0.2612.1 - 2026-12-10
 
 ### Mobs
@@ -14,6 +7,11 @@
 - Villagers follow a daily routine: they seek matching workstations during work hours, gather at bells in the afternoon and return to beds at night. Unemployed villagers adopt the profession of a nearby workstation. ([`e504d4f`](https://github.com/NowsMC/Tube/commit/e504d4f549b128d550cdd702351ea074b9d3f284), [`c5db651`](https://github.com/NowsMC/Tube/commit/c5db651203139eca0b1f1f624af06dc7c4f20e0a))
 - Villagers and wandering traders open trade menus with two-input offers, uses, demand pricing, reputation, merchant experience and level progression. Villagers restock at workstations up to twice per day. Tube exposes a native merchant API and trade event; the Bukkit layer translates `MerchantRecipe` and trade events at the boundary. Set `trade-rebalance=true` to opt into Minecraft's version-matched trade-rebalance data for librarians and armorers; the default trade catalog remains unchanged. ([`b9a4fd5`](https://github.com/NowsMC/Tube/commit/b9a4fd5945c2ed8a1f4b314d072eb7e929da4afa), [`1f7b55b`](https://github.com/NowsMC/Tube/commit/1f7b55bdfd6651da4f1bca2eea481609242f2d7f), [`257f551`](https://github.com/NowsMC/Tube/commit/257f551e6f1ff1010d06fb95a5190fd61c146b22), [`71b0c5b`](https://github.com/NowsMC/Tube/commit/71b0c5b784320e03c9ca1ee694ba9606de0edfa9), [`a4a1a59`](https://github.com/NowsMC/Tube/commit/a4a1a597b7c6a3d53b18ecf90b5a0e8b3934f9a8), [`cb6ab0e`](https://github.com/NowsMC/Tube/commit/cb6ab0e1d59b4eb6c8de1a420c238120725a1589))
 - Skeleton arrows use difficulty-specific damage ranges (Easy 2–4, Normal 3–5.5, Hard 4–8) in half-heart steps. Their speed, aim and spread follow vanilla behavior. ([`362ed4d`](https://github.com/NowsMC/Tube/commit/362ed4d1bd11b0b8a487539241dbc2cca1f35d8b), [`32de4e5`](https://github.com/NowsMC/Tube/commit/32de4e5a0883569b91650c4d09fa6fce7382afe2))
+
+### Commands
+
+- `/title` controls title text, subtitles, timing, action bars, clearing and resetting. `/team` manages scoreboard teams, their settings and membership; moving an entry between teams removes it from its previous team. ([`874d0d5`](https://github.com/NowsMC/Tube/commit/874d0d5))
+- `randomTickSpeed` is an integer game rule exposed by the world API, persisted per world and used by block random ticks. The Bukkit world adapter reads and writes it through the game-rule value methods. ([`5465b93`](https://github.com/NowsMC/Tube/commit/5465b93))
 
 ### Internals
 
