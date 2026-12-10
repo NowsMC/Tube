@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Commands
+
+- `/title` controls title text, subtitles, timing, action bars, clearing and resetting. `/team` manages scoreboard teams, their settings and membership; moving an entry between teams removes it from its previous team. ([`874d0d5`](https://github.com/NowsMC/Tube/commit/874d0d5))
+- `randomTickSpeed` is an integer game rule exposed by the world API, persisted per world and used by block random ticks. The Bukkit world adapter reads and writes it through the game-rule value methods. ([`5465b93`](https://github.com/NowsMC/Tube/commit/5465b93))
+
 ## 0.2612.1 - 2026-12-10
 
 ### Mobs
