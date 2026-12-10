@@ -4,6 +4,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.TextComponent;
+import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import net.minestom.server.command.builder.suggestion.SuggestionEntry;
 import net.minestom.server.coordinate.Pos;
@@ -15,6 +17,8 @@ import org.junit.jupiter.api.io.TempDir;
 import space.nows.tube.api.Server;
 import space.nows.tube.api.command.CommandSender;
 import space.nows.tube.api.inventory.ItemStack;
+import space.nows.tube.api.permission.PermissionDefault;
+import space.nows.tube.api.plugin.PluginStatus;
 import space.nows.tube.api.world.Block;
 import space.nows.tube.api.world.World;
 import space.nows.tube.server.access.PermissionService;
@@ -28,7 +32,9 @@ import space.nows.tube.server.world.WorldService;
 import java.lang.reflect.Proxy;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 
 @EnvTest
 class BuiltinCommandsTest {
@@ -40,8 +46,13 @@ class BuiltinCommandsTest {
     }
 
     private Setup setup(Env env, boolean operator) {
+        return setup(env, operator, List.of());
+    }
+
+    private Setup setup(Env env, boolean operator, Collection<PluginStatus> pluginStatuses) {
         WorldService worlds = new WorldService(directory, "main");
         PermissionService permissions = new PermissionService(directory);
+        permissions.define("bukkit.command.plugins", PermissionDefault.TRUE, Map.of());
         PlayerService players = new PlayerService(worlds, permissions);
         CommandService commands = new CommandService(players);
         World world = worlds.defaultWorld();
@@ -52,6 +63,7 @@ class BuiltinCommandsTest {
         Server server = (Server) Proxy.newProxyInstance(Server.class.getClassLoader(), new Class<?>[] {Server.class}, (proxy, method, args) -> switch (method.getName()) {
             case "players" -> List.copyOf(players.online());
             case "worlds" -> worlds;
+            case "pluginStatuses" -> List.copyOf(pluginStatuses);
             default -> null;
         });
         new BuiltinCommands(server, commands, null, null, null, null, false).registerAll();
@@ -75,6 +87,29 @@ class BuiltinCommandsTest {
                 });
         setup.commands().dispatch(recorder, line);
         return messages;
+    }
+
+    private static List<Component> runComponents(Setup setup, String line) {
+        List<Component> messages = new ArrayList<>();
+        PlayerAdapter player = setup.player();
+        CommandSender recorder = (CommandSender) Proxy.newProxyInstance(CommandSender.class.getClassLoader(),
+                new Class<?>[] {CommandSender.class, space.nows.tube.api.entity.player.Player.class}, (proxy, method, args) -> {
+                    if (method.getName().equals("sendMessage") && args[0] instanceof Component component) {
+                        messages.add(component);
+                        return null;
+                    }
+                    return method.invoke(player, args);
+                });
+        setup.commands().dispatch(recorder, line);
+        return messages;
+    }
+
+    private static TextComponent findText(Component component, String content) {
+        if (component instanceof TextComponent text && text.content().equals(content)) {
+            return text;
+        }
+        return component.children().stream().map(child -> findText(child, content))
+                .filter(java.util.Objects::nonNull).findFirst().orElse(null);
     }
 
     @Test
@@ -127,6 +162,20 @@ class BuiltinCommandsTest {
         Setup setup = setup(env, false);
 
         assertEquals(List.of(), setup.commands().suggest(setup.player(), "gamemode cr"));
+    }
+
+    @Test
+    void pluginsListsBothApisStatusAndProvidedNames(Env env) {
+        Setup setup = setup(env, false, List.of(
+                new PluginStatus("Demo", "1.2.3", PluginStatus.Api.BUKKIT, false, List.of("DemoAlias", "OldDemo")),
+                new PluginStatus("SideGate", "2.0.1-tube.1", PluginStatus.Api.TUBE, true, List.of())));
+
+        assertEquals(List.of("Plugins (2): [Tube API] SideGate, [Bukkit API] Demo (DemoAlias, OldDemo)"), run(setup, "plugins"));
+        assertEquals(List.of("Plugins (2): [Tube API] SideGate, [Bukkit API] Demo (DemoAlias, OldDemo)"), run(setup, "pl"));
+
+        Component message = runComponents(setup, "plugins").getFirst();
+        assertEquals(NamedTextColor.GREEN, findText(message, "SideGate").color());
+        assertEquals(NamedTextColor.RED, findText(message, "Demo").color());
     }
 
     @Test
