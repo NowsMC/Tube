@@ -22,18 +22,23 @@ final class PluginsCommand extends ServerCommand {
 
     @Override
     protected void run(CommandSender sender, CommandInput input) {
-        List<PluginStatus> plugins = server.pluginStatuses().stream()
-                .sorted(Comparator.comparing(PluginStatus::api).thenComparing(PluginStatus::name, String.CASE_INSENSITIVE_ORDER)
-                        .thenComparing(PluginStatus::name))
+        List<PluginStatus> plugins = server.pluginStatuses().stream().toList();
+        sendPluginList(sender, "Bukkit Plugins", plugins, PluginStatus.Api.BUKKIT);
+        sendPluginList(sender, "Tube Plugins", plugins, PluginStatus.Api.TUBE);
+    }
+
+    private static void sendPluginList(CommandSender sender, String label, List<PluginStatus> allPlugins, PluginStatus.Api api) {
+        List<PluginStatus> plugins = allPlugins.stream()
+                .filter(plugin -> plugin.api() == api)
+                .sorted(Comparator.comparing(PluginStatus::name, String.CASE_INSENSITIVE_ORDER).thenComparing(PluginStatus::name))
                 .toList();
-        Component message = Component.text("Plugins (" + plugins.size() + "): ", NamedTextColor.WHITE);
+        Component message = Component.text(label + " (" + plugins.size() + "): ", NamedTextColor.WHITE);
         for (int i = 0; i < plugins.size(); i++) {
             PluginStatus plugin = plugins.get(i);
             if (i > 0) {
                 message = message.append(Component.text(", ", NamedTextColor.WHITE));
             }
-            message = message.append(Component.text("[" + plugin.api().label() + "] ", NamedTextColor.WHITE))
-                    .append(Component.text(plugin.name(), plugin.enabled() ? NamedTextColor.GREEN : NamedTextColor.RED));
+            message = message.append(Component.text(plugin.name(), plugin.enabled() ? NamedTextColor.GREEN : NamedTextColor.RED));
             if (!plugin.provides().isEmpty()) {
                 message = message.append(Component.text(" (" + String.join(", ", plugin.provides()) + ")", NamedTextColor.WHITE));
             }

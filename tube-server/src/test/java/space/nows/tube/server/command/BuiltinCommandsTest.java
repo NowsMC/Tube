@@ -165,17 +165,28 @@ class BuiltinCommandsTest {
     }
 
     @Test
-    void pluginsListsBothApisStatusAndProvidedNames(Env env) {
+    void pluginsListsBukkitAndTubeSeparatelyWithStatusAndProvidedNames(Env env) {
         Setup setup = setup(env, false, List.of(
                 new PluginStatus("Demo", "1.2.3", PluginStatus.Api.BUKKIT, false, List.of("DemoAlias", "OldDemo")),
-                new PluginStatus("SideGate", "2.0.1-tube.1", PluginStatus.Api.TUBE, true, List.of())));
+                new PluginStatus("SideGate", "2.0.1-tube.1", PluginStatus.Api.TUBE, true, List.of()),
+                new PluginStatus("NativeMore", "1.0", PluginStatus.Api.TUBE, true, List.of())));
+        List<String> expected = List.of(
+                "Bukkit Plugins (1): Demo (DemoAlias, OldDemo)",
+                "Tube Plugins (2): NativeMore, SideGate");
 
-        assertEquals(List.of("Plugins (2): [Tube API] SideGate, [Bukkit API] Demo (DemoAlias, OldDemo)"), run(setup, "plugins"));
-        assertEquals(List.of("Plugins (2): [Tube API] SideGate, [Bukkit API] Demo (DemoAlias, OldDemo)"), run(setup, "pl"));
+        assertEquals(expected, run(setup, "plugins"));
+        assertEquals(expected, run(setup, "pl"));
 
-        Component message = runComponents(setup, "plugins").getFirst();
-        assertEquals(NamedTextColor.GREEN, findText(message, "SideGate").color());
-        assertEquals(NamedTextColor.RED, findText(message, "Demo").color());
+        List<Component> messages = runComponents(setup, "plugins");
+        assertEquals(NamedTextColor.RED, findText(messages.getFirst(), "Demo").color());
+        assertEquals(NamedTextColor.GREEN, findText(messages.getLast(), "SideGate").color());
+    }
+
+    @Test
+    void pluginsShowsBothGroupsWhenThereAreNoPlugins(Env env) {
+        Setup setup = setup(env, false);
+
+        assertEquals(List.of("Bukkit Plugins (0): ", "Tube Plugins (0): "), run(setup, "plugins"));
     }
 
     @Test

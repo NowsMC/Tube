@@ -6,8 +6,8 @@ import java.util.Objects;
 public record PluginStatus(String name, String version, Api api, boolean enabled, List<String> provides) {
 
     public enum Api {
-        TUBE("Tube API"),
-        BUKKIT("Bukkit API");
+        TUBE("Tube"),
+        BUKKIT("Bukkit");
 
         private final String label;
 
