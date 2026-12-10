@@ -19,7 +19,8 @@ public final class ItemMapper {
         Component name = stack.get(DataComponents.CUSTOM_NAME);
         List<Component> lore = stack.get(DataComponents.LORE);
         var enchantments = new java.util.HashMap<String, Integer>();
-        var list = stack.get(DataComponents.ENCHANTMENTS);
+        var list = stack.material() == Material.ENCHANTED_BOOK
+                ? stack.get(DataComponents.STORED_ENCHANTMENTS) : stack.get(DataComponents.ENCHANTMENTS);
         if (list != null) {
             list.enchantments().forEach((key, level) -> enchantments.put(key.key().asString(), level));
         }
@@ -45,7 +46,9 @@ public final class ItemMapper {
         if (!stack.enchantments().isEmpty()) {
             var map = new java.util.HashMap<net.minestom.server.registry.RegistryKey<net.minestom.server.item.enchant.Enchantment>, Integer>();
             stack.enchantments().forEach((key, level) -> map.put(net.minestom.server.registry.RegistryKey.of(key), level));
-            result = result.with(DataComponents.ENCHANTMENTS, new net.minestom.server.item.component.EnchantmentList(map));
+            var enchantments = new net.minestom.server.item.component.EnchantmentList(map);
+            result = result.with(material == Material.ENCHANTED_BOOK
+                    ? DataComponents.STORED_ENCHANTMENTS : DataComponents.ENCHANTMENTS, enchantments);
         }
         if (stack.damage() > 0) {
             result = result.with(DataComponents.DAMAGE, stack.damage());
