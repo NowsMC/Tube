@@ -12,9 +12,9 @@ import space.nows.tube.server.world.WorldService;
 
 import java.util.Optional;
 
-public final class MinestomMob extends MinestomLivingEntity implements Mob {
+public class MinestomMob extends MinestomLivingEntity implements Mob {
 
-    private final Creature creature;
+    protected final Creature creature;
 
     public MinestomMob(Creature creature, WorldService worlds) {
         super(creature, worlds);

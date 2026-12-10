@@ -14,6 +14,9 @@ import space.nows.tube.api.inventory.Inventory;
 import space.nows.tube.server.access.PermissionService;
 import space.nows.tube.server.entity.MinestomLivingEntity;
 import space.nows.tube.server.inventory.MinestomInventory;
+import space.nows.tube.server.inventory.MinestomMerchantInventory;
+import space.nows.tube.server.mob.trade.MerchantTrades;
+import space.nows.tube.server.mob.trade.TradeSession;
 import space.nows.tube.server.scoreboard.MinestomTabList;
 import space.nows.tube.server.world.WorldService;
 
@@ -186,7 +189,10 @@ public final class MinestomPlayer extends MinestomLivingEntity implements Player
 
     @Override
     public Optional<Inventory> openedInventory() {
-        return Optional.ofNullable(player.getOpenInventory()).map(MinestomInventory::new);
+        return Optional.ofNullable(player.getOpenInventory()).map(inventory -> {
+            TradeSession session = MerchantTrades.sessionOf(inventory);
+            return session == null ? new MinestomInventory(inventory) : new MinestomMerchantInventory(inventory, session, worlds);
+        });
     }
 
     @Override

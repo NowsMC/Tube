@@ -99,8 +99,16 @@ final class VillagerRoutine extends Behavior {
 
     @Override
     public void tick() {
+        Instance instance = creature.getInstance();
+        if (instance == null) {
+            return;
+        }
         if (atSite()) {
             creature.navigation().stop();
+            if (schedule == Schedule.WORK) {
+                long time = instance.getTime();
+                creature.merchantData().restock(Math.floorDiv(time, 24000L), time);
+            }
             setPose(schedule == Schedule.SLEEP ? EntityPose.SLEEPING : EntityPose.STANDING);
             return;
         }

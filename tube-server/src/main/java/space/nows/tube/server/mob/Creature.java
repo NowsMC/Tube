@@ -19,6 +19,7 @@ import space.nows.tube.server.mob.sense.Harm;
 import space.nows.tube.server.mob.sense.Sight;
 import space.nows.tube.server.mob.sound.AmbientSound;
 import space.nows.tube.server.mob.sound.DeathEffect;
+import space.nows.tube.server.mob.trade.MerchantData;
 import space.nows.tube.server.mob.trait.Crowding;
 import space.nows.tube.server.mob.trait.Despawn;
 import space.nows.tube.server.mob.trait.Trait;
@@ -42,6 +43,7 @@ public final class Creature extends EntityCreature {
     private final Gaze gaze;
     private final Sight sight;
     private final Harm harm = new Harm();
+    private final MerchantData merchantData = new MerchantData();
     private final List<Trait> traits = new ArrayList<>();
     private boolean jumping;
     private boolean persistent;
@@ -86,6 +88,10 @@ public final class Creature extends EntityCreature {
 
     public CreatureBrain brain() {
         return brain;
+    }
+
+    public MerchantData merchantData() {
+        return merchantData;
     }
 
     public RandomGenerator random() {

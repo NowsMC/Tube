@@ -4,7 +4,7 @@ import net.minestom.server.inventory.AbstractInventory;
 import space.nows.tube.api.inventory.Inventory;
 import space.nows.tube.api.inventory.ItemStack;
 
-public final class MinestomInventory implements Inventory {
+public class MinestomInventory implements Inventory {
 
     private final AbstractInventory handle;
 

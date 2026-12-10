@@ -19,7 +19,10 @@ import space.nows.tube.server.config.FileConfig;
 import space.nows.tube.server.entity.MinestomEntity;
 import space.nows.tube.server.entity.MinestomItemEntity;
 import space.nows.tube.server.entity.MinestomLivingEntity;
+import space.nows.tube.server.entity.MinestomMerchant;
 import space.nows.tube.server.entity.MinestomMob;
+import space.nows.tube.server.entity.MinestomVillager;
+import space.nows.tube.server.mob.trade.MerchantTrades;
 import space.nows.tube.server.mob.Creature;
 import space.nows.tube.server.player.PlayerService;
 import space.nows.tube.server.world.generator.FlatGenerator;
@@ -53,6 +56,7 @@ public final class WorldService implements WorldManager {
     private final Map<String, MinestomWorld> worlds = new ConcurrentHashMap<>();
     private final Map<String, LongFunction<WorldGenerator>> generators = new ConcurrentHashMap<>();
     private PlayerService players;
+    private MerchantTrades merchants;
     private final Map<Instance, MinestomWorld> byInstance = new ConcurrentHashMap<>();
 
     public WorldService(Path root, String defaultName) {
@@ -154,11 +158,28 @@ public final class WorldService implements WorldManager {
         this.players = players;
     }
 
+    public void attachMerchantTrades(MerchantTrades merchants) {
+        this.merchants = merchants;
+    }
+
+    public MerchantTrades merchantTrades() {
+        if (merchants == null) {
+            throw new IllegalStateException("Merchant trades have not been installed");
+        }
+        return merchants;
+    }
+
     public space.nows.tube.api.entity.Entity wrap(net.minestom.server.entity.Entity entity) {
         if (entity instanceof net.minestom.server.entity.Player player) {
             return players.wrap(player);
         }
         if (entity instanceof Creature creature) {
+            if (creature.getEntityType() == net.minestom.server.entity.EntityType.VILLAGER) {
+                return new MinestomVillager(creature, this);
+            }
+            if (creature.getEntityType() == net.minestom.server.entity.EntityType.WANDERING_TRADER) {
+                return new MinestomMerchant(creature, this);
+            }
             return new MinestomMob(creature, this);
         }
         if (entity instanceof net.minestom.server.entity.LivingEntity living) {
