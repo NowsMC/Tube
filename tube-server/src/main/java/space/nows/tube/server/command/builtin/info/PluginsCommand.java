@@ -23,8 +23,8 @@ final class PluginsCommand extends ServerCommand {
     @Override
     protected void run(CommandSender sender, CommandInput input) {
         List<PluginStatus> plugins = server.pluginStatuses().stream().toList();
-        sendPluginList(sender, "Bukkit Plugins", plugins, PluginStatus.Api.BUKKIT);
         sendPluginList(sender, "Tube Plugins", plugins, PluginStatus.Api.TUBE);
+        sendPluginList(sender, "Bukkit Compatibility", plugins, PluginStatus.Api.BUKKIT);
     }
 
     private static void sendPluginList(CommandSender sender, String label, List<PluginStatus> allPlugins, PluginStatus.Api api) {
