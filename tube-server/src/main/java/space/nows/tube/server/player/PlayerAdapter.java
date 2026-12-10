@@ -5,6 +5,9 @@ import net.kyori.adventure.sound.SoundStop;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.title.Title;
 import net.minestom.server.entity.PlayerSkin;
+import net.minestom.server.network.packet.server.play.SetTitleSubTitlePacket;
+import net.minestom.server.network.packet.server.play.SetTitleTextPacket;
+import net.minestom.server.network.packet.server.play.SetTitleTimePacket;
 import space.nows.tube.api.entity.player.GameMode;
 import space.nows.tube.api.entity.player.LoginMode;
 import space.nows.tube.api.entity.player.Player;
@@ -241,6 +244,21 @@ public final class PlayerAdapter extends LivingEntityAdapter implements Player {
     @Override
     public void showTitle(Component title, Component subtitle, int fadeInTicks, int stayTicks, int fadeOutTicks) {
         player.showTitle(Title.title(title, subtitle, Title.Times.times(ticks(fadeInTicks), ticks(stayTicks), ticks(fadeOutTicks))));
+    }
+
+    @Override
+    public void setTitleText(Component title) {
+        player.sendPacket(new SetTitleTextPacket(title));
+    }
+
+    @Override
+    public void setSubtitleText(Component subtitle) {
+        player.sendPacket(new SetTitleSubTitlePacket(subtitle));
+    }
+
+    @Override
+    public void setTitleTimes(int fadeInTicks, int stayTicks, int fadeOutTicks) {
+        player.sendPacket(new SetTitleTimePacket(fadeInTicks, stayTicks, fadeOutTicks));
     }
 
     private static Duration ticks(int ticks) {

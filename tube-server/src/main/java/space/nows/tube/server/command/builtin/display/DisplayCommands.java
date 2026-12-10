@@ -11,6 +11,6 @@ public final class DisplayCommands {
     }
 
     public static List<ServerCommand> create(Targets targets) {
-        return List.of(new PlaySoundCommand(targets), new ParticleCommand(targets));
+        return List.of(new PlaySoundCommand(targets), new ParticleCommand(targets), new TitleCommand(targets));
     }
 }

@@ -25,6 +25,7 @@ final class PacketTeam implements Team {
 
     private final String name;
     private final boolean shared;
+    private final ScoreboardService owner;
     private final PlayerService players;
     private final Viewers viewers = new Viewers();
     private final Set<String> members = new LinkedHashSet<>();
@@ -37,11 +38,28 @@ final class PacketTeam implements Team {
     private boolean friendlyFire = true;
     private boolean seeInvisibleMembers = true;
 
-    PacketTeam(String name, boolean shared, PlayerService players) {
-        this.name = name;
+    PacketTeam(String name, boolean shared, ScoreboardService owner, PlayerService players) {
+        this.name = validateName(name);
         this.shared = shared;
+        this.owner = owner;
         this.players = players;
         this.displayName = Component.text(name);
+    }
+
+    private static String validateName(String name) {
+        Objects.requireNonNull(name, "name");
+        if (name.isBlank() || name.codePointCount(0, name.length()) > 16) {
+            throw new IllegalArgumentException("Team names must contain between 1 and 16 characters");
+        }
+        return name;
+    }
+
+    private static String validateEntry(String entry) {
+        Objects.requireNonNull(entry, "entry");
+        if (entry.isBlank() || entry.codePointCount(0, entry.length()) > 40) {
+            throw new IllegalArgumentException("Team entries must contain between 1 and 40 characters");
+        }
+        return entry;
     }
 
     @Override
@@ -176,14 +194,22 @@ final class PacketTeam implements Team {
     }
 
     @Override
-    public synchronized void addMember(String entry) {
+    public void addMember(String entry) {
+        owner.addMember(this, validateEntry(entry));
+    }
+
+    synchronized void addMemberDirect(String entry) {
         if (members.add(entry)) {
             send(packet(new TeamsPacket.AddEntitiesToTeamAction(List.of(entry))));
         }
     }
 
     @Override
-    public synchronized void removeMember(String entry) {
+    public void removeMember(String entry) {
+        owner.removeMember(this, validateEntry(entry));
+    }
+
+    synchronized void removeMemberDirect(String entry) {
         if (members.remove(entry)) {
             send(packet(new TeamsPacket.RemoveEntitiesToTeamAction(List.of(entry))));
         }

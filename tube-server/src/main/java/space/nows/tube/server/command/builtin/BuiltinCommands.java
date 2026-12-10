@@ -11,6 +11,7 @@ import space.nows.tube.server.command.builtin.display.DisplayCommands;
 import space.nows.tube.server.command.builtin.entity.EntityCommands;
 import space.nows.tube.server.command.builtin.info.InfoCommands;
 import space.nows.tube.server.command.builtin.player.PlayerCommands;
+import space.nows.tube.server.command.builtin.scoreboard.ScoreboardCommands;
 import space.nows.tube.server.command.builtin.server.ServerCommands;
 import space.nows.tube.server.command.builtin.server.ServerControls;
 import space.nows.tube.server.command.builtin.world.WorldCommands;
@@ -64,6 +65,7 @@ public final class BuiltinCommands {
         all.addAll(EntityCommands.create(targets));
         all.addAll(WorldCommands.create(targets));
         all.addAll(DisplayCommands.create(targets));
+        all.addAll(ScoreboardCommands.create(server.scoreboards(), targets));
         return all;
     }
 }

@@ -100,7 +100,13 @@ class ScoreboardTest {
         assertTrue(scoreboards.team("staff").isPresent());
         assertThrows(IllegalArgumentException.class, () -> scoreboards.createTeam("staff"));
 
+        Team visitors = scoreboards.createTeam("visitors");
+        visitors.addMember("Cy");
+        assertFalse(team.members().contains("Cy"));
+        assertEquals(Set.of("Cy"), visitors.members());
+
         scoreboards.removeTeam(team);
+        scoreboards.removeTeam(visitors);
         assertFalse(scoreboards.team("staff").isPresent());
         assertTrue(scoreboards.teams().isEmpty());
     }

@@ -73,6 +73,12 @@ public interface Player extends LivingEntity, CommandSender {
 
     void showTitle(Component title, Component subtitle, int fadeInTicks, int stayTicks, int fadeOutTicks);
 
+    void setTitleText(Component title);
+
+    void setSubtitleText(Component subtitle);
+
+    void setTitleTimes(int fadeInTicks, int stayTicks, int fadeOutTicks);
+
     void clearTitle();
 
     void resetTitle();

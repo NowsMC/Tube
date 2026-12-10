@@ -50,12 +50,12 @@ public final class ScoreboardService implements Scoreboards {
 
     @Override
     public Team createTeam(String name) {
-        return addTeam(new PacketTeam(name, true, players));
+        return addTeam(new PacketTeam(name, true, this, players));
     }
 
     @Override
     public Team createPrivateTeam(String name) {
-        return addTeam(new PacketTeam(name, false, players));
+        return addTeam(new PacketTeam(name, false, this, players));
     }
 
     private synchronized Team addTeam(PacketTeam team) {
@@ -80,6 +80,27 @@ public final class ScoreboardService implements Scoreboards {
     public synchronized void removeTeam(Team team) {
         if (team instanceof PacketTeam packetTeam && teams.remove(team.name(), packetTeam)) {
             packetTeam.removed();
+        }
+    }
+
+    synchronized void addMember(PacketTeam team, String entry) {
+        requireRegistered(team);
+        for (PacketTeam other : teams.values()) {
+            if (other != team) {
+                other.removeMemberDirect(entry);
+            }
+        }
+        team.addMemberDirect(entry);
+    }
+
+    synchronized void removeMember(PacketTeam team, String entry) {
+        requireRegistered(team);
+        team.removeMemberDirect(entry);
+    }
+
+    private void requireRegistered(PacketTeam team) {
+        if (teams.get(team.name()) != team) {
+            throw new IllegalStateException("Team " + team.name() + " is not registered");
         }
     }
 
