@@ -59,6 +59,7 @@ public class Villager implements CreatureKind {
         brain.add(0, new StayAfloat(creature));
         brain.add(1, new Panic(creature, 1.0));
         brain.add(1, new AvoidNearby(creature, Villager::danger, target -> true, 8f, 0.5, 0.6));
+        brain.add(4, new VillagerRoutine(creature));
         brain.add(5, Wander.onLand(creature, stroll()));
         brain.add(6, WatchNearby.players(creature, 8f));
         brain.add(7, new LookAround(creature));
