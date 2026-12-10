@@ -4,13 +4,14 @@
 
 ### Mobs
 
-- Villagers follow a daily routine: they seek matching workstations during work hours, gather at bells in the afternoon and return to beds at night. Unemployed villagers adopt the profession of a nearby workstation.
-- Villagers and wandering traders open trade menus with two-input offers, uses, demand pricing, reputation, merchant experience and level progression. Villagers restock at workstations up to twice per day. Tube exposes a native merchant API and trade event; the Bukkit layer translates `MerchantRecipe` and trade events at the boundary.
+- Villagers follow a daily routine: they seek matching workstations during work hours, gather at bells in the afternoon and return to beds at night. Unemployed villagers adopt the profession of a nearby workstation. ([`e504d4f`](https://github.com/NowsMC/Tube/commit/e504d4f549b128d550cdd702351ea074b9d3f284), [`c5db651`](https://github.com/NowsMC/Tube/commit/c5db651203139eca0b1f1f624af06dc7c4f20e0a))
+- Villagers and wandering traders open trade menus with two-input offers, uses, demand pricing, reputation, merchant experience and level progression. Villagers restock at workstations up to twice per day. Tube exposes a native merchant API and trade event; the Bukkit layer translates `MerchantRecipe` and trade events at the boundary. Set `trade-rebalance=true` to opt into Minecraft's version-matched trade-rebalance data for librarians and armorers; the default trade catalog remains unchanged. ([`b9a4fd5`](https://github.com/NowsMC/Tube/commit/b9a4fd5945c2ed8a1f4b314d072eb7e929da4afa), [`1f7b55b`](https://github.com/NowsMC/Tube/commit/1f7b55bdfd6651da4f1bca2eea481609242f2d7f), [`257f551`](https://github.com/NowsMC/Tube/commit/257f551e6f1ff1010d06fb95a5190fd61c146b22), [`71b0c5b`](https://github.com/NowsMC/Tube/commit/71b0c5b784320e03c9ca1ee694ba9606de0edfa9), [`a4a1a59`](https://github.com/NowsMC/Tube/commit/a4a1a597b7c6a3d53b18ecf90b5a0e8b3934f9a8))
 - Skeleton arrows use difficulty-specific damage ranges (Easy 2–4, Normal 3–5.5, Hard 4–8) in half-heart steps. Their speed, aim and spread follow vanilla behavior. ([`362ed4d`](https://github.com/NowsMC/Tube/commit/362ed4d1bd11b0b8a487539241dbc2cca1f35d8b), [`32de4e5`](https://github.com/NowsMC/Tube/commit/32de4e5a0883569b91650c4d09fa6fce7382afe2))
 
 ### Internals
 
 - Minestom-backed entity, player, inventory, scoreboard and world wrappers now use neutral `*Adapter` names. ([`614ceb6`](https://github.com/NowsMC/Tube/commit/614ceb6b4fbec44f2b39ffcc3da49ed3349e513c), [`32de4e5`](https://github.com/NowsMC/Tube/commit/32de4e5a0883569b91650c4d09fa6fce7382afe2))
+- Enchanted books retain stored enchantments when items cross the server/API boundary. ([`bcb938b`](https://github.com/NowsMC/Tube/commit/bcb938be8f1c37f0bd39e1c796d8ef4063688f50))
 
 ### Dependencies
 
