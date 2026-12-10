@@ -117,6 +117,17 @@ public final class WorldAdapter implements World {
     }
 
     @Override
+    public int randomTickSpeed() {
+        return RuleBook.randomTickSpeed(instance);
+    }
+
+    @Override
+    public void setRandomTickSpeed(int speed) {
+        RuleBook.setRandomTickSpeed(instance, speed);
+        owner.saveState(this);
+    }
+
+    @Override
     public long time() {
         return instance.getTime();
     }

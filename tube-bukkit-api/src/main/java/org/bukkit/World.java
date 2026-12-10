@@ -51,6 +51,8 @@ public interface World {
 
     String getGameRuleValue(String rule);
 
+    boolean setGameRuleValue(String rule, String value);
+
     int getMinHeight();
 
     int getMaxHeight();

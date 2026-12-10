@@ -1,6 +1,7 @@
 package space.nows.tube.bukkit;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import net.kyori.adventure.text.Component;
@@ -211,6 +212,27 @@ class BukkitLayerTest {
         assertEquals(1, runtime.pluginManager().getPlugins().length);
         assertTrue(runtime.pluginManager().getPlugin("Demo").isEnabled());
         assertEquals("1.2.3", runtime.pluginManager().getPlugin("Demo").getDescription().getVersion());
+    }
+
+    @Test
+    void bukkitWorldReadsAndWritesRandomTickSpeed() {
+        java.util.concurrent.atomic.AtomicInteger speed = new java.util.concurrent.atomic.AtomicInteger(3);
+        var tubeWorld = (space.nows.tube.api.world.World) java.lang.reflect.Proxy.newProxyInstance(getClass().getClassLoader(),
+                new Class<?>[] {space.nows.tube.api.world.World.class}, (proxy, method, args) -> switch (method.getName()) {
+                    case "randomTickSpeed" -> speed.get();
+                    case "setRandomTickSpeed" -> {
+                        speed.set((int) args[0]);
+                        yield null;
+                    }
+                    case "name" -> "world";
+                    default -> null;
+                });
+        var world = new space.nows.tube.bukkit.world.BukkitWorld(runtime, tubeWorld);
+
+        assertEquals("3", world.getGameRuleValue("randomTickSpeed"));
+        assertTrue(world.setGameRuleValue("randomTickSpeed", "12"));
+        assertEquals("12", world.getGameRuleValue("randomTickSpeed"));
+        assertFalse(world.setGameRuleValue("randomTickSpeed", "fast"));
     }
 
     @Test

@@ -13,6 +13,7 @@ import net.minestom.server.instance.block.Block;
 import net.minestom.server.instance.block.BlockFace;
 import net.minestom.server.timer.TaskSchedule;
 import space.nows.tube.server.gameplay.block.BlockDropper;
+import space.nows.tube.server.world.rule.RuleBook;
 
 import java.util.ArrayDeque;
 import java.util.HashSet;
@@ -20,8 +21,6 @@ import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
 
 public final class Growth {
-
-    private static final int RANDOM_TICKS_PER_SECTION = 3;
 
     private final int simulationDistance;
 
@@ -42,6 +41,10 @@ public final class Growth {
     private void randomTicks() {
         ThreadLocalRandom random = ThreadLocalRandom.current();
         for (Instance instance : MinecraftServer.getInstanceManager().getInstances()) {
+            int randomTickSpeed = RuleBook.randomTickSpeed(instance);
+            if (randomTickSpeed <= 0) {
+                continue;
+            }
             Set<Long> chunks = new HashSet<>();
             for (Player player : instance.getPlayers()) {
                 int cx = player.getPosition().blockX() >> 4;
@@ -64,7 +67,7 @@ public final class Growth {
                         continue;
                     }
                     int baseY = (chunk.getMinSection() + index) * 16;
-                    for (int i = 0; i < RANDOM_TICKS_PER_SECTION; i++) {
+                    for (int i = 0; i < randomTickSpeed; i++) {
                         int x = (chunk.getChunkX() << 4) + random.nextInt(16);
                         int y = baseY + random.nextInt(16);
                         int z = (chunk.getChunkZ() << 4) + random.nextInt(16);

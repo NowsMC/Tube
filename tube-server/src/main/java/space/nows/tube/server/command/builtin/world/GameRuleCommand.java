@@ -13,6 +13,7 @@ import space.nows.tube.server.command.support.Targets;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.stream.Stream;
 
 final class GameRuleCommand extends ServerCommand {
 
@@ -26,8 +27,19 @@ final class GameRuleCommand extends ServerCommand {
     @Override
     protected void run(CommandSender sender, CommandInput input) {
         String name = input.word();
-        GameRule rule = GameRule.byKey(name).orElseThrow(() -> new CommandFailure("Unknown game rule " + name));
         World world = targets.origin(sender).world();
+        if (name.equalsIgnoreCase("randomTickSpeed")) {
+            if (!input.hasNext()) {
+                sender.sendMessage("Game rule randomTickSpeed is currently set to: " + world.randomTickSpeed());
+                return;
+            }
+            int speed = input.integer();
+            input.end();
+            world.setRandomTickSpeed(speed);
+            sender.sendMessage("Game rule randomTickSpeed has been updated to " + speed);
+            return;
+        }
+        GameRule rule = GameRule.byKey(name).orElseThrow(() -> new CommandFailure("Unknown game rule " + name));
         if (!input.hasNext()) {
             sender.sendMessage("Game rule " + rule.key() + " is currently set to: " + world.gameRule(rule));
             return;
@@ -46,7 +58,8 @@ final class GameRuleCommand extends ServerCommand {
     public List<String> suggest(CommandSender sender, List<String> args) {
         String typed = Typing.current(args);
         return switch (Typing.position(args)) {
-            case 0 -> Suggestions.matching(typed, Arrays.stream(GameRule.values()).map(GameRule::key).toList());
+            case 0 -> Suggestions.matching(typed, Stream.concat(
+                    Arrays.stream(GameRule.values()).map(GameRule::key), Stream.of("randomTickSpeed")).toList());
             case 1 -> Suggestions.matching(typed, "false", "true");
             default -> List.of();
         };

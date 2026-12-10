@@ -97,6 +97,10 @@ class WorldStateCommandsTest {
 
         assertTrue(setup.world().gameRule(GameRule.KEEP_INVENTORY));
         assertEquals(List.of("Unknown game rule nope"), run(setup, "gamerule nope true"));
+
+        assertEquals(List.of("Game rule randomTickSpeed is currently set to: 3"), run(setup, "gamerule randomTickSpeed"));
+        run(setup, "gamerule randomTickSpeed -1");
+        assertEquals(-1, setup.world().randomTickSpeed());
     }
 
     @Test
@@ -116,6 +120,7 @@ class WorldStateCommandsTest {
 
         assertEquals(List.of("clear", "rain", "thunder"), setup.commands().suggest(setup.player(), "weather "));
         assertEquals(List.of("keepInventory"), setup.commands().suggest(setup.player(), "gamerule keepI"));
+        assertEquals(List.of("randomTickSpeed"), setup.commands().suggest(setup.player(), "gamerule random"));
         assertEquals(List.of("@e[tag="), setup.commands().suggest(setup.player(), "kill @e[ta"));
         assertFalse(setup.commands().suggest(setup.player(), "particle ").isEmpty());
     }

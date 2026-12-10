@@ -43,7 +43,36 @@ public final class BukkitWorld implements World {
 
     @Override
     public String getGameRuleValue(String rule) {
+        if ("randomTickSpeed".equalsIgnoreCase(rule)) {
+            return Integer.toString(tube.randomTickSpeed());
+        }
         return space.nows.tube.api.world.GameRule.byKey(rule).map(known -> Boolean.toString(tube.gameRule(known))).orElse(null);
+    }
+
+    @Override
+    public boolean setGameRuleValue(String rule, String value) {
+        if ("randomTickSpeed".equalsIgnoreCase(rule)) {
+            try {
+                tube.setRandomTickSpeed(Integer.parseInt(value));
+                return true;
+            } catch (NumberFormatException ignored) {
+                return false;
+            }
+        }
+        var known = space.nows.tube.api.world.GameRule.byKey(rule);
+        if (known.isEmpty()) {
+            return false;
+        }
+        boolean enabled;
+        if ("true".equalsIgnoreCase(value)) {
+            enabled = true;
+        } else if ("false".equalsIgnoreCase(value)) {
+            enabled = false;
+        } else {
+            return false;
+        }
+        tube.setGameRule(known.get(), enabled);
+        return true;
     }
 
     @Override

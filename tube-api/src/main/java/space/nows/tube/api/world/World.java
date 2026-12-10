@@ -39,6 +39,10 @@ public interface World {
 
     void setGameRule(GameRule rule, boolean value);
 
+    int randomTickSpeed();
+
+    void setRandomTickSpeed(int speed);
+
     Block block(int x, int y, int z);
 
     void setBlock(int x, int y, int z, Block block);

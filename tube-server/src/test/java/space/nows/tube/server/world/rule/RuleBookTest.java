@@ -1,5 +1,6 @@
 package space.nows.tube.server.world.rule;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -41,6 +42,21 @@ class RuleBookTest {
         RuleBook.load(loaded, FileConfig.load(directory.resolve("rules.yml")));
 
         assertTrue(RuleBook.enabled(loaded, GameRule.KEEP_INVENTORY));
+    }
+
+    @Test
+    void storesAndLoadsRandomTickSpeed(Env env) {
+        Instance saved = env.process().instance().createInstanceContainer();
+        assertEquals(3, RuleBook.randomTickSpeed(saved));
+        RuleBook.setRandomTickSpeed(saved, -4);
+        FileConfig file = FileConfig.load(directory.resolve("rules.yml"));
+        RuleBook.store(saved, file);
+        file.save();
+
+        Instance loaded = env.process().instance().createInstanceContainer();
+        RuleBook.load(loaded, FileConfig.load(directory.resolve("rules.yml")));
+
+        assertEquals(-4, RuleBook.randomTickSpeed(loaded));
     }
 
     @Test

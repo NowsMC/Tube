@@ -11,6 +11,8 @@ import java.util.Map;
 public final class RuleBook {
 
     private static final String SECTION = "rules.";
+    private static final int DEFAULT_RANDOM_TICK_SPEED = 3;
+    private static final Tag<Integer> RANDOM_TICK_SPEED = Tag.Integer("tube:rule:randomTickSpeed");
     private static final Map<GameRule, Tag<Boolean>> TAGS = tags();
 
     private RuleBook() {
@@ -35,6 +37,18 @@ public final class RuleBook {
         }
     }
 
+    public static int randomTickSpeed(Instance instance) {
+        if (instance == null) {
+            return DEFAULT_RANDOM_TICK_SPEED;
+        }
+        Integer value = instance.getTag(RANDOM_TICK_SPEED);
+        return value == null ? DEFAULT_RANDOM_TICK_SPEED : value;
+    }
+
+    public static void setRandomTickSpeed(Instance instance, int speed) {
+        instance.setTag(RANDOM_TICK_SPEED, speed);
+    }
+
     public static void load(Instance instance, FileConfig settings) {
         for (GameRule rule : GameRule.values()) {
             String key = SECTION + rule.key();
@@ -42,12 +56,17 @@ public final class RuleBook {
                 set(instance, rule, settings.getBoolean(key, rule.defaultValue()));
             }
         }
+        String randomTickSpeedKey = SECTION + "randomTickSpeed";
+        if (settings.contains(randomTickSpeedKey)) {
+            setRandomTickSpeed(instance, settings.getInt(randomTickSpeedKey, DEFAULT_RANDOM_TICK_SPEED));
+        }
     }
 
     public static void store(Instance instance, FileConfig settings) {
         for (GameRule rule : GameRule.values()) {
             settings.set(SECTION + rule.key(), enabled(instance, rule));
         }
+        settings.set(SECTION + "randomTickSpeed", randomTickSpeed(instance));
     }
 
     private static Map<GameRule, Tag<Boolean>> tags() {
