@@ -12,7 +12,7 @@
 
 - `/title` controls title text, subtitles, timing, action bars, clearing and resetting. `/team` manages scoreboard teams, their settings and membership; moving an entry between teams removes it from its previous team. ([`874d0d5`](https://github.com/NowsMC/Tube/commit/874d0d5))
 - `randomTickSpeed` is an integer game rule exposed by the world API, persisted per world and used by block random ticks. The Bukkit world adapter reads and writes it through the game-rule value methods. ([`5465b93`](https://github.com/NowsMC/Tube/commit/5465b93))
-- `/plugins` (`/pl`) lists Tube API and Bukkit API plugins, colors enabled and disabled entries, and shows Bukkit-provided names. ([`0eb337a`](https://github.com/NowsMC/Tube/commit/0eb337a91409f0d1c96d2e1e5900f3ada5991a53), [`3ec1698`](https://github.com/NowsMC/Tube/commit/3ec16980885e10b6fe5e710a267426cfe7ba8600))
+- `/plugins` (`/pl`) lists Tube plugins first, followed by Bukkit Compatibility plugins on separate rows with per-group counts, enabled-state colors and Bukkit-provided names. ([`0eb337a`](https://github.com/NowsMC/Tube/commit/0eb337a91409f0d1c96d2e1e5900f3ada5991a53), [`3ec1698`](https://github.com/NowsMC/Tube/commit/3ec16980885e10b6fe5e710a267426cfe7ba8600), [`26c33fd`](https://github.com/NowsMC/Tube/commit/26c33fd73ca032b7c4f3f9373ebbac3873da4ffd), [`1fc39b6`](https://github.com/NowsMC/Tube/commit/1fc39b6e8a96a6ba87cf934961f568eeb8570d26))
 
 ### Internals
 
