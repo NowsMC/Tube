@@ -1,4 +1,6 @@
 package org.bukkit.inventory;
 
-public interface MerchantInventory extends org.bukkit.inventory.Inventory {
+public interface MerchantInventory extends Inventory {
+
+    MerchantRecipe getSelectedRecipe();
 }

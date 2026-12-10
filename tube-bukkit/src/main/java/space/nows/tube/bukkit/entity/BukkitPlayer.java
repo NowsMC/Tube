@@ -130,8 +130,17 @@ public final class BukkitPlayer extends BukkitLivingEntity implements Player {
     public org.bukkit.inventory.InventoryView getOpenInventory() {
         org.bukkit.inventory.Inventory own = getInventory();
         return tube.openedInventory()
-                .<org.bukkit.inventory.InventoryView>map(open -> new space.nows.tube.bukkit.inventory.BukkitInventoryView(tube, this,
-                        new space.nows.tube.bukkit.inventory.BukkitInventory(open), own, org.bukkit.event.inventory.InventoryType.CHEST, "Chest"))
+                .<org.bukkit.inventory.InventoryView>map(open -> {
+                    if (open instanceof space.nows.tube.api.inventory.MerchantInventory merchantInventory) {
+                        var merchant = runtime.adapters().merchant(merchantInventory.merchant());
+                        return new space.nows.tube.bukkit.inventory.BukkitInventoryView(tube, this,
+                                new space.nows.tube.bukkit.inventory.BukkitMerchantInventory(merchantInventory, merchant),
+                                own, org.bukkit.event.inventory.InventoryType.MERCHANT, "Merchant");
+                    }
+                    return new space.nows.tube.bukkit.inventory.BukkitInventoryView(tube, this,
+                            new space.nows.tube.bukkit.inventory.BukkitInventory(open), own,
+                            org.bukkit.event.inventory.InventoryType.CHEST, "Chest");
+                })
                 .orElseGet(() -> new space.nows.tube.bukkit.inventory.BukkitInventoryView(tube, this, own, own, org.bukkit.event.inventory.InventoryType.CRAFTING, "Crafting"));
     }
 

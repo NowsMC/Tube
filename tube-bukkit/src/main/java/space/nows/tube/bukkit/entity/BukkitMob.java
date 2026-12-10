@@ -4,7 +4,7 @@ import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Mob;
 import space.nows.tube.bukkit.BukkitRuntime;
 
-public final class BukkitMob extends BukkitLivingEntity implements Mob {
+public class BukkitMob extends BukkitLivingEntity implements Mob {
 
     public BukkitMob(BukkitRuntime runtime, space.nows.tube.api.entity.LivingEntity tube) {
         super(runtime, tube);

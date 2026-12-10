@@ -12,6 +12,7 @@ import space.nows.tube.api.event.entity.EntityDeathEvent;
 import space.nows.tube.api.event.entity.EntityPickupItemEvent;
 import space.nows.tube.api.event.entity.EntitySpawnEvent;
 import space.nows.tube.api.event.entity.ExplosionEvent;
+import space.nows.tube.api.event.entity.MerchantTradeEvent;
 import space.nows.tube.api.event.inventory.InventoryClickEvent;
 import space.nows.tube.api.event.inventory.InventoryCloseEvent;
 import space.nows.tube.api.event.inventory.InventoryDragEvent;
@@ -31,6 +32,7 @@ import space.nows.tube.bukkit.BukkitRuntime;
 import space.nows.tube.bukkit.inventory.BukkitInventory;
 import space.nows.tube.bukkit.inventory.BukkitInventoryView;
 import space.nows.tube.bukkit.inventory.ItemConverter;
+import space.nows.tube.bukkit.entity.BukkitMerchant;
 
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -70,6 +72,7 @@ public final class EventBridge {
         subscriptions.add(bus.subscribe(PlayerInteractEvent.class, EventPriority.NORMAL, false, this::interact));
         subscriptions.add(bus.subscribe(PlayerDropItemEvent.class, EventPriority.NORMAL, false, this::dropItem));
         subscriptions.add(bus.subscribe(EntityPickupItemEvent.class, EventPriority.NORMAL, false, this::pickupItem));
+        subscriptions.add(bus.subscribe(MerchantTradeEvent.class, EventPriority.NORMAL, false, this::merchantTrade));
         subscriptions.add(bus.subscribe(PlayerRespawnEvent.class, EventPriority.NORMAL, false, this::respawn));
         subscriptions.add(bus.subscribe(PlayerPreLoginEvent.class, EventPriority.NORMAL, false, this::preLogin));
         subscriptions.add(bus.subscribe(CommandDispatchEvent.class, EventPriority.NORMAL, false, this::command));
@@ -176,6 +179,15 @@ public final class EventBridge {
 
     private void inventoryClose(InventoryCloseEvent event) {
         runtime.pluginManager().callEvent(new org.bukkit.event.inventory.InventoryCloseEvent(view(event.player(), event.inventory())));
+    }
+
+    private void merchantTrade(MerchantTradeEvent event) {
+        var player = runtime.adapters().player(event.player());
+        var merchant = runtime.adapters().merchant(event.merchant());
+        var bukkit = new org.bukkit.event.entity.MerchantTradeEvent(player, merchant, BukkitMerchant.toBukkit(event.offer()));
+        runtime.pluginManager().callEvent(bukkit);
+        event.setCancelled(bukkit.isCancelled());
+        event.setResult(ItemConverter.toTube(bukkit.getResult()));
     }
 
     private void command(CommandDispatchEvent event) {
