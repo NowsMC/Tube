@@ -6,6 +6,11 @@
 
 - Villagers follow a daily routine: they seek matching workstations during work hours, gather at bells in the afternoon and return to beds at night. Unemployed villagers adopt the profession of a nearby workstation.
 - Villagers and wandering traders open trade menus with two-input offers, uses, demand pricing, reputation, merchant experience and level progression. Villagers restock at workstations up to twice per day. Tube exposes a native merchant API and trade event; the Bukkit layer translates `MerchantRecipe` and trade events at the boundary.
+- Skeleton arrows use difficulty-specific damage ranges (Easy 2–4, Normal 3–5.5, Hard 4–8) in half-heart steps. Their speed, aim and spread follow vanilla behavior. ([`362ed4d`](https://github.com/NowsMC/Tube/commit/362ed4d1bd11b0b8a487539241dbc2cca1f35d8b))
+
+### Internals
+
+- Minestom-backed entity, player, inventory, scoreboard and world wrappers now use neutral `*Adapter` names. ([`614ceb6`](https://github.com/NowsMC/Tube/commit/614ceb6b4fbec44f2b39ffcc3da49ed3349e513c))
 
 ### Dependencies
 
